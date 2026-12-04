@@ -31,6 +31,10 @@
     let touchStartY = null;
     let cachedBooks = [];
     let deferredInstallPrompt = null;
+    let currentScreenId = 'screen-auth';
+    let isHandlingPopState = false;
+    let suppressNextPopState = false;
+    let currentModalHistory = null;
 
     // -------------------------------------------------------------------------
     // Storage Helpers (Passcode + IndexedDB Keepsake Vault)
@@ -417,6 +421,7 @@
     ];
 
     function showScreen(id) {
+        currentScreenId = id;
         SCREENS.forEach((s) => {
             const el = document.getElementById(s);
             if (el) el.classList.add('hidden');
@@ -427,6 +432,44 @@
             window.scrollTo({ top: 0, behavior: 'instant' });
         }
         updateHeaderVisibility(id !== 'screen-auth');
+    }
+
+    function pushAppState(state) {
+        if (isHandlingPopState) return;
+        try {
+            window.history.pushState(state, '');
+        } catch (e) {
+            // Ignore on restricted origins
+        }
+    }
+
+    function replaceAppState(state) {
+        if (isHandlingPopState) return;
+        try {
+            window.history.replaceState(state, '');
+        } catch (e) {
+            // Ignore on restricted origins
+        }
+    }
+
+    function pushModalHistory(modalName) {
+        if (isHandlingPopState || currentModalHistory === modalName) return;
+        currentModalHistory = modalName;
+        pushAppState({ type: 'modal', modal: modalName });
+    }
+
+    function popModalHistory(modalName) {
+        if (!isHandlingPopState && currentModalHistory === modalName) {
+            currentModalHistory = null;
+            suppressNextPopState = true;
+            try {
+                window.history.back();
+            } catch (e) {
+                suppressNextPopState = false;
+            }
+        } else if (currentModalHistory === modalName) {
+            currentModalHistory = null;
+        }
     }
 
     function updateHeaderVisibility(isUnlocked) {
@@ -546,7 +589,7 @@
                 } catch (e) {
                     seenDedication = false;
                 }
-                showSelect();
+                showSelect({ replace: true });
                 if (!seenDedication) {
                     openAfterDedication = true;
                     openDedicationDialog();
@@ -570,11 +613,13 @@
     function openDedicationDialog() {
         const dialog = document.getElementById('dialog-dedication');
         if (!dialog) return;
+        const alreadyOpen = dialog.open || dialog.hasAttribute('open');
         if (typeof dialog.showModal === 'function') {
             if (!dialog.open) dialog.showModal();
         } else {
             dialog.setAttribute('open', '');
         }
+        if (!alreadyOpen) pushModalHistory('dedication');
     }
 
     function closeDedicationDialog() {
@@ -591,9 +636,10 @@
                 dialog.removeAttribute('open');
             }
         }
+        popModalHistory('dedication');
         if (openAfterDedication) {
             openAfterDedication = false;
-            showSelect();
+            showSelect({ replace: true });
         }
     }
 
@@ -601,12 +647,20 @@
     // Story Library Screen
     // -------------------------------------------------------------------------
 
-    function showSelect() {
+    function showSelect(opts = {}) {
         if (!passcode) {
             showScreen('screen-auth');
             return;
         }
+        const wasSelect = currentScreenId === 'screen-select';
         showScreen('screen-select');
+        if (!opts.skipHistory) {
+            if (opts.replace || wasSelect) {
+                replaceAppState({ type: 'screen', screen: 'screen-select' });
+            } else {
+                pushAppState({ type: 'screen', screen: 'screen-select' });
+            }
+        }
         renderInstallTip();
 
         const playedIds = new Set(cachedBooks.map(b => b.storyId).filter(Boolean));
@@ -656,6 +710,7 @@
         document.getElementById('wizard-story-title').innerText = currentStory.title;
         document.getElementById('wizard-story-badge').innerText = currentStory.badge || 'Storybook';
         showScreen('screen-inputs');
+        pushAppState({ type: 'screen', screen: 'screen-inputs', storyId: currentStory.id, step: 0 });
         renderWizardCard('none');
     }
 
@@ -782,6 +837,10 @@
         if (inputEl) {
             filledInputs[currentStory.inputs[currentInputIndex].key] = inputEl.value;
         }
+        if (window.history.state && window.history.state.screen === 'screen-inputs') {
+            window.history.back();
+            return;
+        }
         if (currentInputIndex === 0) {
             showSelect();
         } else {
@@ -810,6 +869,7 @@
 
         if (currentInputIndex < currentStory.inputs.length - 1) {
             currentInputIndex += 1;
+            pushAppState({ type: 'screen', screen: 'screen-inputs', storyId: currentStory.id, step: currentInputIndex });
             renderWizardCard('next');
         } else {
             submitMadLibs();
@@ -893,6 +953,7 @@
         };
 
         await saveBookToDB(completedBook);
+        currentStory = null;
         openStoryReader(completedBook, 0);
     }
 
@@ -960,11 +1021,15 @@
         return `${names.slice(0, -1).join(', ')} & ${names[names.length - 1]}`;
     }
 
-    function openStoryReader(book, startSlide = 0) {
+    function openStoryReader(book, startSlide = 0, opts = {}) {
         activeBook = book;
         readerSlideIndex = startSlide;
         renderPrintBook(book);
+        const alreadySameBook = currentScreenId === 'screen-reader' && window.history.state && window.history.state.bookId === book.id;
         showScreen('screen-reader');
+        if (!opts.skipHistory && !alreadySameBook) {
+            pushAppState({ type: 'screen', screen: 'screen-reader', bookId: book.id });
+        }
         renderReaderSlide();
     }
 
@@ -1261,11 +1326,12 @@
     // Keepsake Bookshelf Screen & Safe Delete Confirmation
     // -------------------------------------------------------------------------
 
-    async function showBookshelf() {
+    async function showBookshelf(opts = {}) {
         if (!passcode) {
             showScreen('screen-auth');
             return;
         }
+        const wasBookshelf = currentScreenId === 'screen-bookshelf';
         await refreshBooksCache();
         const container = document.getElementById('bookshelf-list');
 
@@ -1316,6 +1382,9 @@
         }
 
         showScreen('screen-bookshelf');
+        if (!opts.skipHistory && !wasBookshelf) {
+            pushAppState({ type: 'screen', screen: 'screen-bookshelf' });
+        }
     }
 
     async function openSavedBook(bookId) {
@@ -1331,11 +1400,13 @@
         if (titleEl) titleEl.innerText = bookTitle || 'this storybook';
         const dialog = document.getElementById('dialog-delete');
         if (dialog) {
+            const alreadyOpen = dialog.open || dialog.hasAttribute('open');
             if (typeof dialog.showModal === 'function' && !dialog.open) {
                 dialog.showModal();
             } else {
                 dialog.setAttribute('open', '');
             }
+            if (!alreadyOpen) pushModalHistory('delete');
         }
     }
 
@@ -1346,6 +1417,7 @@
             if (typeof dialog.close === 'function' && dialog.open) dialog.close();
             else dialog.removeAttribute('open');
         }
+        popModalHistory('delete');
     }
 
     async function confirmDeleteBook() {
@@ -1353,7 +1425,7 @@
         const idToDelete = pendingDeleteBookId;
         cancelDeleteBook();
         await deleteBookFromDB(idToDelete);
-        await showBookshelf();
+        await showBookshelf({ skipHistory: true });
     }
 
     // -------------------------------------------------------------------------
@@ -1494,11 +1566,13 @@
         }
 
         resetLightboxZoom(false);
+        const alreadyOpen = dialog.open || dialog.hasAttribute('open');
         if (typeof dialog.showModal === 'function') {
             if (!dialog.open) dialog.showModal();
         } else {
             dialog.setAttribute('open', '');
         }
+        if (!alreadyOpen) pushModalHistory('lightbox');
     }
 
     function closeLightbox() {
@@ -1511,6 +1585,7 @@
             }
         }
         resetLightboxZoom(false);
+        popModalHistory('lightbox');
     }
 
     function setupLightboxGestures() {
@@ -1699,13 +1774,94 @@
         if (tip) tip.classList.add('hidden');
     });
 
+    async function handlePopState(event) {
+        if (suppressNextPopState) {
+            suppressNextPopState = false;
+            return;
+        }
+
+        isHandlingPopState = true;
+        try {
+            // 1. If any modal/overlay is open, system Back closes it without leaving the screen
+            const lightboxDlg = document.getElementById('dialog-lightbox');
+            if (lightboxDlg && (lightboxDlg.open || lightboxDlg.hasAttribute('open'))) {
+                closeLightbox();
+                currentModalHistory = null;
+                return;
+            }
+            const dedicationDlg = document.getElementById('dialog-dedication');
+            if (dedicationDlg && (dedicationDlg.open || dedicationDlg.hasAttribute('open'))) {
+                closeDedicationDialog();
+                currentModalHistory = null;
+                return;
+            }
+            const deleteDlg = document.getElementById('dialog-delete');
+            if (deleteDlg && (deleteDlg.open || deleteDlg.hasAttribute('open'))) {
+                cancelDeleteBook();
+                currentModalHistory = null;
+                return;
+            }
+            currentModalHistory = null;
+
+            // 2. Don't interrupt active AI book generation on an accidental swipe
+            if (currentScreenId === 'screen-loading') {
+                isHandlingPopState = false;
+                pushAppState({ type: 'screen', screen: 'screen-loading' });
+                return;
+            }
+
+            // 3. Restore the target screen from history state
+            const state = (event && event.state) || {};
+            if (state.screen === 'screen-inputs') {
+                if (currentStory && currentStory.id === state.storyId) {
+                    const inputEl = document.getElementById('wizard-active-input');
+                    if (inputEl && currentStory.inputs[currentInputIndex]) {
+                        filledInputs[currentStory.inputs[currentInputIndex].key] = inputEl.value;
+                    }
+                    const maxStep = currentStory.inputs.length - 1;
+                    currentInputIndex = Math.max(0, Math.min(maxStep, Number(state.step) || 0));
+                    showScreen('screen-inputs');
+                    renderWizardCard('prev');
+                } else {
+                    // Wizard was already submitted—skip straight back to the Story Library
+                    showSelect({ skipHistory: true });
+                    try {
+                        window.history.replaceState({ type: 'screen', screen: 'screen-select' }, '');
+                    } catch (e) {
+                        // Ignore
+                    }
+                }
+            } else if (state.screen === 'screen-bookshelf') {
+                await showBookshelf({ skipHistory: true });
+            } else if (state.screen === 'screen-reader') {
+                if (activeBook && (!state.bookId || activeBook.id === state.bookId)) {
+                    openStoryReader(activeBook, readerSlideIndex, { skipHistory: true });
+                } else if (state.bookId) {
+                    const saved = await getBookFromDB(state.bookId);
+                    if (saved) openStoryReader(saved, 0, { skipHistory: true });
+                    else showSelect({ skipHistory: true });
+                } else {
+                    showSelect({ skipHistory: true });
+                }
+            } else if (passcode) {
+                showSelect({ skipHistory: true });
+            } else {
+                showScreen('screen-auth');
+            }
+        } finally {
+            isHandlingPopState = false;
+        }
+    }
+
+    window.addEventListener('popstate', handlePopState);
+
     window.addEventListener('DOMContentLoaded', async () => {
         registerServiceWorker();
         setupReaderGestures();
         setupLightboxGestures();
         updateOfflineBanner();
 
-        // Allow backdrop click to close dialogs gently
+        // Allow backdrop click & Escape key to close dialogs cleanly with history sync
         ['dialog-dedication', 'dialog-delete'].forEach((id) => {
             const dlg = document.getElementById(id);
             if (!dlg) return;
@@ -1715,15 +1871,29 @@
                     else cancelDeleteBook();
                 }
             });
+            dlg.addEventListener('cancel', (e) => {
+                e.preventDefault();
+                if (id === 'dialog-dedication') closeDedicationDialog();
+                else cancelDeleteBook();
+            });
         });
+
+        const lbDlg = document.getElementById('dialog-lightbox');
+        if (lbDlg) {
+            lbDlg.addEventListener('cancel', (e) => {
+                e.preventDefault();
+                closeLightbox();
+            });
+        }
 
         await migrateLegacyLocalStorage();
         await refreshBooksCache();
 
         if (passcode) {
-            showSelect();
+            showSelect({ replace: true });
         } else {
             showScreen('screen-auth');
+            replaceAppState({ type: 'screen', screen: 'screen-auth' });
         }
     });
 })();
