@@ -30,6 +30,7 @@
     let touchStartX = null;
     let touchStartY = null;
     let cachedBooks = [];
+    let deferredInstallPrompt = null;
 
     // -------------------------------------------------------------------------
     // Storage Helpers (Passcode + IndexedDB Keepsake Vault)
@@ -454,19 +455,48 @@
             dismissed = false;
         }
 
-        if (isStandalone || !isMobile || dismissed) {
+        const canNativeInstall = Boolean(deferredInstallPrompt);
+        if (isStandalone || dismissed || (!isMobile && !canNativeInstall)) {
             tip.classList.add('hidden');
             return;
         }
 
         const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
         const textEl = document.getElementById('install-tip-text');
-        if (textEl) {
-            textEl.innerHTML = isIOS
-                ? '<strong>Keep this on your Home Screen:</strong> Tap the Safari <em>Share</em> button, then choose <em>Add to Home Screen</em>.'
-                : '<strong>Keep this on your Home Screen:</strong> Open your browser menu and tap <em>Add to Home Screen</em>.';
+        const btnEl = document.getElementById('install-app-btn');
+
+        if (canNativeInstall) {
+            if (textEl) {
+                textEl.innerHTML = '<strong>Keep this on your Home Screen:</strong> Install Mary\'s Books as an app for one-tap access anytime.';
+            }
+            if (btnEl) btnEl.classList.remove('hidden');
+        } else {
+            if (textEl) {
+                textEl.innerHTML = isIOS
+                    ? '<strong>Keep this on your Home Screen:</strong> Tap the Safari <em>Share</em> button, then choose <em>Add to Home Screen</em>.'
+                    : '<strong>Keep this on your Home Screen:</strong> Open your browser menu and tap <em>Install and create shortcut</em>.';
+            }
+            if (btnEl) btnEl.classList.add('hidden');
         }
         tip.classList.remove('hidden');
+    }
+
+    async function triggerInstallPrompt() {
+        if (!deferredInstallPrompt) return;
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        try {
+            promptEvent.prompt();
+            const choice = await promptEvent.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+                const tip = document.getElementById('install-tip-banner');
+                if (tip) tip.classList.add('hidden');
+                return;
+            }
+        } catch (e) {
+            console.warn('Install prompt dismissed or unavailable:', e);
+        }
+        renderInstallTip();
     }
 
     function dismissInstallTip() {
@@ -1368,6 +1398,7 @@
     window.openDedicationDialog = openDedicationDialog;
     window.closeDedicationDialog = closeDedicationDialog;
     window.dismissInstallTip = dismissInstallTip;
+    window.triggerInstallPrompt = triggerInstallPrompt;
     window.showSelect = showSelect;
     window.startStory = startStory;
     window.inspireCurrentInput = inspireCurrentInput;
@@ -1386,6 +1417,18 @@
 
     window.addEventListener('online', updateOfflineBanner);
     window.addEventListener('offline', updateOfflineBanner);
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        renderInstallTip();
+    });
+
+    window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        const tip = document.getElementById('install-tip-banner');
+        if (tip) tip.classList.add('hidden');
+    });
 
     window.addEventListener('DOMContentLoaded', async () => {
         registerServiceWorker();

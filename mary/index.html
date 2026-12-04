@@ -255,9 +255,15 @@
             <!-- Gentle iOS/Android Home Screen Tip -->
             <div id="install-tip-banner"
                 class="hidden bg-warmGray border border-gold/40 rounded-2xl p-3.5 flex items-start justify-between gap-3">
-                <div class="flex items-start gap-2.5 text-xs text-forest/85 leading-relaxed">
+                <div class="flex items-start gap-2.5 text-xs text-forest/85 leading-relaxed flex-grow">
                     <span class="text-base shrink-0">📲</span>
-                    <p id="install-tip-text"></p>
+                    <div class="space-y-2 flex-grow">
+                        <p id="install-tip-text"></p>
+                        <button type="button" id="install-app-btn" onclick="triggerInstallPrompt()"
+                            class="hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest/90 transition shadow-sm active:scale-95">
+                            <span>Install App</span>
+                        </button>
+                    </div>
                 </div>
                 <button type="button" onclick="dismissInstallTip()" aria-label="Dismiss tip"
                     class="text-xs text-forest/45 hover:text-forest px-1 shrink-0">✕</button>
