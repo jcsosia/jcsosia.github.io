@@ -622,11 +622,11 @@
                         ${s.icon || '📖'}
                     </div>
                     <div class="flex-grow min-w-0">
-                        <div class="flex flex-wrap items-center gap-2 mb-1">
-                            <span class="inline-block text-[11px] font-semibold tracking-wide uppercase px-2 py-0.5 rounded-full bg-forest/8 text-forest/80">
+                        <div class="flex items-center justify-between gap-2 mb-1 min-w-0">
+                            <span class="inline-block text-[10px] sm:text-[11px] font-semibold tracking-wide uppercase px-2 py-0.5 rounded-full bg-forest/8 text-forest/80 truncate min-w-0">
                                 ${escapeHtml(s.badge || 'Storybook')}
                             </span>
-                            ${isPlayed ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gold/20 text-forest">★ Played</span>` : ''}
+                            ${isPlayed ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gold/20 text-forest whitespace-nowrap shrink-0">★ Played</span>` : ''}
                         </div>
                         <h3 class="font-serif font-bold text-forest text-base leading-snug group-hover:text-forest/90">
                             ${escapeHtml(s.title)}
