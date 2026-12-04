@@ -342,7 +342,7 @@
             cleanInputs[k] = sanitizeForImagePrompt(inputs[k]);
         });
         const sceneText = interpolatePlainText(page.scene || page.prompt || '', cleanInputs);
-        return `${story.artStyle}. Scene: ${sceneText}. Keep the people and dog highly recognizable and faithful to their reference photos, warm and expressive. Pure storybook illustration with no text, no letters, no speech bubbles, and no watermarks.`;
+        return `STRICT VISUAL MEDIUM & STYLE: ${story.artStyle}. SCENE: ${sceneText}. LIKENESS: Keep the people and dog clearly recognizable from their reference photos while fully transforming them into the exact visual medium, lighting, and color palette described above. COMPOSITION: Pure visual image with absolutely no text, no letters, no captions, no speech bubbles, and no watermarks.`;
     }
 
     // Expose pure helpers for automated verification tests if needed
@@ -1218,15 +1218,15 @@
         const page = activeBook.pages[pageIdx];
         if (!page) return;
 
-        // Reconstruct prompt if this was a legacy migrated book
-        let promptToUse = page.scenePrompt;
-        if (!promptToUse) {
-            const story = (window.STORIES || []).find(s => s.id === activeBook.storyId || s.title === activeBook.title);
-            if (story && story.pages[pageIdx]) {
-                promptToUse = buildImagePrompt(story, story.pages[pageIdx], activeBook.inputs || {});
-            } else {
-                promptToUse = `Warm heirloom storybook illustration. Scene: ${page.text || activeBook.title}. Pure illustration with no text or speech bubbles.`;
-            }
+        // Always rebuild from the latest story artStyle when inputs are present so style upgrades apply on Re-illustrate
+        const story = (window.STORIES || []).find(s => s.id === activeBook.storyId || s.title === activeBook.title);
+        let promptToUse = '';
+        if (story && story.pages[pageIdx] && activeBook.inputs && Object.keys(activeBook.inputs).length > 0) {
+            promptToUse = buildImagePrompt(story, story.pages[pageIdx], activeBook.inputs);
+        } else if (page.scenePrompt) {
+            promptToUse = page.scenePrompt;
+        } else {
+            promptToUse = `Scene: ${page.text || activeBook.title}. Pure visual image with no text or speech bubbles.`;
         }
 
         isReillustrating = true;

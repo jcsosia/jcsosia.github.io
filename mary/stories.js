@@ -18,7 +18,7 @@ window.STORIES = [
         badge: "Saturday-Morning Comic",
         icon: "🦸‍♀️",
         tagline: "An ordinary Conyers morning turns into a full-scale living room rescue mission.",
-        artStyle: "Vibrant Saturday-morning comic book illustration style, crisp ink outlines, expressive faces, warm cinematic Georgia morning sunlight, rich storybook colors",
+        artStyle: "Bold 1990s Saturday-morning superhero cartoon cel-animation and Silver-Age comic book art, thick hand-inked black outlines, Ben-Day halftone comic dot shading, punchy saturated primary colors (cobalt blue, crimson, bright gold, forest green), crisp cel-shaded highlights, dynamic superhero comic-panel framing",
         loadingMessages: [
             "Pressing Super Mommy's forest-green cape...",
             "Checking Captain Ransom's snack pockets...",
@@ -134,7 +134,7 @@ window.STORIES = [
         badge: "90s Cozy Sitcom",
         icon: "☕",
         tagline: "An orange velvet couch, warm mugs, and a coffeehouse debate nobody saw coming.",
-        artStyle: "Warm nostalgic 1990s sitcom TV-still illustration style, cozy brick-walled coffeehouse and sunlit apartment lighting, soft analog film grain, charming expressive characters",
+        artStyle: "Authentic 1994 live-action 35mm television sitcom still photograph (realistic photography, NOT cartoon or painting), multi-camera TV studio lighting, soft analog 1990s Kodak film grain, nostalgic Manhattan coffeehouse and sunlit apartment set design, rich warm tungsten glow and authentic 90s wardrobe textures",
         loadingMessages: [
             "Reserving the orange velvet couch...",
             "Steaming mugs at the corner coffeehouse...",
@@ -232,7 +232,7 @@ window.STORIES = [
         badge: "1940s Film Noir",
         icon: "🕵️‍♀️",
         tagline: "Rain on the windowpane. Venetian blind shadows. One thoroughly suspicious mystery.",
-        artStyle: "High-contrast 1940s film noir detective illustration style, moody warm sepia-and-charcoal shadows, dramatic Venetian blind light beams, classic vintage trench coats and fedoras",
+        artStyle: "Stark black-and-white 1940s silver-gelatin film noir cinema still (pure monochrome grayscale, zero color), extreme chiaroscuro lighting, razor-sharp Venetian blind shadow stripes across the room, dramatic rim lighting, vintage 35mm film grain, classic detective trench coats and fedoras",
         loadingMessages: [
             "Adjusting the Venetian blind shadows...",
             "Handing Inspector Hobbs his magnifying glass...",
@@ -330,7 +330,7 @@ window.STORIES = [
         badge: "Whimsical Watercolor",
         icon: "🎩",
         tagline: "A friendly visit from the LaFays spirals into gloriously rhyming household bedlam.",
-        artStyle: "Whimsical Dr. Seuss inspired watercolor and expressive ink-pen storybook illustration, lively crooked architecture, playful splashes of color, joyful storybook energy",
+        artStyle: "Whimsical mid-century Dr. Seuss style pen-and-ink cartoon illustration, loose hand-drawn crosshatched black dip-pen linework, crooked wobbly impossible architecture and contraptions, minimal punchy splashes of bright red, sky blue, and sunshine yellow watercolor wash over crisp white paper with open white margins",
         loadingMessages: [
             "Mixing whimsical watercolor splashes...",
             "Balancing wobbling living-room contraptions...",
@@ -428,7 +428,7 @@ window.STORIES = [
         badge: "3D Storybook Rom-Com",
         icon: "💘",
         tagline: "An alternate-timeline rom-com where dinner for two gets delightfully hijacked.",
-        artStyle: "Warm Pixar-inspired 3D animated storybook film still, golden romantic fairy lights, cinematic depth of field, ultra-expressive charming faces, rich cozy textures",
+        artStyle: "High-budget modern 3D CGI animated feature film frame (Pixar and Disney Animation style), sculpted 3D characters with realistic hair grooming and subsurface skin lighting, tactile cloth textures, glossy cinematic golden bokeh fairy lights, shallow depth-of-field cinema lens",
         loadingMessages: [
             "Lighting the romantic cafe fairy lights...",
             "Sneaking a surprise guest past the maître d'...",
@@ -531,7 +531,7 @@ window.STORIES = [
         badge: "Historical Graphic Novel",
         icon: "⏳",
         tagline: "One sip of morning coffee, one shimmering portal, and suddenly it's 1st-century Jerusalem.",
-        artStyle: "Lush historical painterly graphic novel style, warm golden-hour Mediterranean sunlight over ancient limestone courtyards, olive trees, parchment scrolls, rich oil-and-ink brushwork",
+        artStyle: "Museum-grade classical oil painting and European historical graphic novel art, rich visible impasto oil brushstrokes on textured canvas, dramatic golden-hour Mediterranean chiaroscuro sunlight over ancient 1st-century Jerusalem limestone courtyards, olive trees, parchment scrolls, deep ochre, ultramarine, and terracotta pigments",
         loadingMessages: [
             "Opening a shimmering portal to 1st-century Jerusalem...",
             "Packing ancient scrolls and a travel mug...",
@@ -629,7 +629,7 @@ window.STORIES = [
         badge: "Editorial Mockumentary",
         icon: "🚀",
         tagline: "Five minutes to go live—and Chief Chaos Officer Ransom has strong executive demands.",
-        artStyle: "Expressive editorial storyboard illustration, comedic TV mockumentary framing, bright cozy creative home studio, lively ink outlines and warm gouache colors",
+        artStyle: "Candid handheld TV mockumentary still photograph (like The Office or Parks and Rec, realistic modern digital documentary camera look, NOT a painting or cartoon), slightly off-center documentary framing with natural daylight in a bustling creative home studio, crisp realistic lens depth and authentic candid expressions",
         loadingMessages: [
             "Cueing the awkward mockumentary camera zoom...",
             "Reviewing Ransom's non-negotiable snack contract...",
@@ -727,7 +727,7 @@ window.STORIES = [
         badge: "Vintage Holiday Watercolor",
         icon: "🎄",
         tagline: "Twinkling lights, an absurd tree topper, and the best kind of Christmas morning chaos.",
-        artStyle: "Warm vintage heirloom Christmas picture-book watercolor and colored-pencil illustration, glowing evergreen tree with twinkling gold fairy lights, rich forest-green, cream, and antique-gold palette",
+        artStyle: "Classic 1950s vintage heirloom Christmas card illustration, delicate hand-painted watercolor and fine colored-pencil on cold-press textured cotton paper, nostalgic festive palette of deep evergreen, holly red, warm cream, and twinkling antique-gold candlelight glow",
         loadingMessages: [
             "Stringing warm gold lights on the evergreen tree...",
             "Balancing a very questionable tree topper...",
