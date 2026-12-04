@@ -44,25 +44,147 @@
         body {
             background-color: #FAF7F2;
             color: #1E3A2F;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .page-card {
-            box-shadow: 0 10px 30px -5px rgba(30, 58, 47, 0.08);
+            box-shadow: 0 12px 32px -8px rgba(30, 58, 47, 0.09);
+        }
+
+        /* Warm antique-gold highlight for Mary's Mad Lib words */
+        .madlib-word {
+            background-color: rgba(212, 175, 55, 0.22);
+            border-bottom: 2px solid rgba(212, 175, 55, 0.7);
+            color: #1E3A2F;
+            font-weight: 600;
+            padding: 0.04em 0.28em;
+            border-radius: 0.35em;
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
+        }
+
+        /* Native dialog backdrop styling */
+        dialog.heirloom-dialog {
+            margin: auto;
+            padding: 0;
+            border: none;
+            background: transparent;
+            max-width: min(92vw, 34rem);
+            width: 100%;
+            overflow: visible;
+        }
+
+        dialog.heirloom-dialog::backdrop {
+            background: rgba(30, 58, 47, 0.58);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+
+        /* Tactile micro-animations */
+        @keyframes slideInNext {
+            from {
+                opacity: 0;
+                transform: translateX(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInPrev {
+            from {
+                opacity: 0;
+                transform: translateX(-18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes popFlash {
+            0% {
+                transform: scale(0.985);
+                background-color: rgba(212, 175, 55, 0.22);
+            }
+            100% {
+                transform: scale(1);
+                background-color: #ffffff;
+            }
+        }
+
+        .wizard-slide-next {
+            animation: slideInNext 220ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .wizard-slide-prev {
+            animation: slideInPrev 220ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reader-fade {
+            animation: fadeUp 240ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .inspire-pop {
+            animation: popFlash 320ms ease-out;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .wizard-slide-next,
+            .wizard-slide-prev,
+            .reader-fade,
+            .inspire-pop {
+                animation: none !important;
+            }
+        }
+
+        /* Dedicated printable keepsake book view */
+        #print-book {
+            display: none;
         }
 
         @media print {
             body {
                 background-color: #ffffff !important;
-                color: #000000 !important;
+                color: #1E3A2F !important;
+                display: block !important;
             }
 
             .no-print {
                 display: none !important;
             }
 
+            #print-book {
+                display: block !important;
+            }
+
             .print-page {
                 page-break-after: always;
                 break-after: page;
+            }
+
+            .print-page:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+
+            .madlib-word {
+                background-color: #FBF4DC !important;
+                border-bottom: 1.5px solid #D4AF37 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
         }
     </style>
@@ -72,504 +194,257 @@
 
     <!-- Header -->
     <header
-        class="w-full py-6 px-4 text-center border-b border-forest/10 bg-cream/80 backdrop-blur sticky top-0 z-50 no-print">
-        <div class="max-w-xl mx-auto flex items-center justify-between">
-            <h1 class="font-serif text-xl font-bold text-forest tracking-tight">Mary's Keepsake Bookshelf</h1>
-            <button id="bookshelf-btn" onclick="showBookshelf()"
-                class="text-xs font-semibold px-3 py-1.5 rounded-full border border-forest/20 hover:bg-forest hover:text-white transition">
-                📚 My Books
+        class="w-full py-4 px-4 border-b border-forest/10 bg-cream/90 backdrop-blur sticky top-0 z-40 no-print">
+        <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+            <button type="button" onclick="showSelect()"
+                class="font-serif text-lg md:text-xl font-bold text-forest tracking-tight text-left hover:opacity-80 transition">
+                Mary's Keepsake Bookshelf
             </button>
+            <div id="header-actions" class="hidden items-center gap-2 shrink-0">
+                <button type="button" onclick="openDedicationDialog()"
+                    aria-label="Read JC's Christmas Note"
+                    title="Read JC's Christmas Note"
+                    class="text-sm px-2.5 py-1.5 rounded-full border border-gold/50 bg-gold/10 hover:bg-gold/25 transition">
+                    💌
+                </button>
+                <button type="button" id="bookshelf-btn" onclick="showBookshelf()"
+                    class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border border-forest/20 hover:bg-forest hover:text-white transition">
+                    <span>📚 My Books</span>
+                    <span id="bookshelf-count"
+                        class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-gold/30 text-forest">0</span>
+                </button>
+            </div>
         </div>
     </header>
 
-    <!-- Main Container -->
-    <main class="flex-grow max-w-xl w-full mx-auto p-4 flex flex-col justify-center">
+    <!-- Offline Notice Banner -->
+    <div id="offline-banner"
+        class="hidden w-full bg-forest text-cream text-center text-xs py-2 px-4 no-print">
+        ✈️ Offline Mode — You can re-read any saved book in <strong>My Books</strong> anytime!
+    </div>
 
-        <!-- Passcode Modal / Screen -->
-        <div id="screen-auth" class="bg-white p-6 md:p-8 rounded-2xl page-card border border-forest/10 text-center">
-            <div class="text-4xl mb-3">🎄✨</div>
-            <h2 class="font-serif text-2xl font-bold mb-2">Merry Christmas, Mary!</h2>
-            <p class="text-sm text-forest/70 mb-6">Enter the secret passcode from your Christmas card to open your
-                personalized storybooks.</p>
-            <input type="password" id="passcode-input" placeholder="Secret Passcode" autocomplete="current-password"
-                onkeydown="if (event.key === 'Enter') verifyPasscode()"
-                class="w-full px-4 py-3 rounded-xl border border-forest/20 focus:outline-none focus:ring-2 focus:ring-forest/40 mb-4 text-center text-lg tracking-widest">
-            <button onclick="verifyPasscode()" id="auth-submit-btn"
-                class="w-full py-3 bg-forest text-white font-semibold rounded-xl hover:bg-forest/90 transition">Unlock
-                Magic</button>
-            <p id="auth-error" class="text-xs text-red-600 mt-3 hidden"></p>
-        </div>
+    <!-- Main Container -->
+    <main class="flex-grow max-w-xl w-full mx-auto p-4 py-6 flex flex-col justify-center no-print">
+
+        <!-- Passcode Lock Screen -->
+        <section id="screen-auth"
+            class="bg-white p-7 md:p-9 rounded-3xl page-card border border-gold/35 text-center space-y-5">
+            <div class="text-4xl">🎄✨</div>
+            <div class="space-y-2">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">Christmas 2026</p>
+                <h2 class="font-serif text-2xl md:text-3xl font-bold text-forest">Merry Christmas, Mary!</h2>
+                <p class="text-sm text-forest/70 max-w-xs mx-auto leading-relaxed">
+                    Enter the secret passcode from your Christmas card to unlock your personalized storybooks.
+                </p>
+            </div>
+            <div class="space-y-3 pt-1">
+                <input type="password" id="passcode-input" placeholder="Secret Passcode"
+                    autocomplete="current-password"
+                    onkeydown="if (event.key === 'Enter') verifyPasscode()"
+                    class="w-full px-4 py-3.5 rounded-xl border border-forest/20 bg-cream/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gold/60 text-center text-lg tracking-widest">
+                <button type="button" onclick="verifyPasscode()" id="auth-submit-btn"
+                    class="w-full py-3.5 bg-forest text-white font-semibold rounded-xl hover:bg-forest/90 transition shadow-md shadow-forest/10">
+                    Unlock Magic
+                </button>
+            </div>
+            <p id="auth-error" class="text-xs text-red-600 hidden"></p>
+        </section>
 
         <!-- Story Selector Screen -->
-        <div id="screen-select" class="hidden space-y-4">
-            <div class="text-center mb-6">
-                <h2 class="font-serif text-2xl font-bold">Choose an Adventure</h2>
-                <p class="text-xs text-forest/70">Select a story stem to customize with your words.</p>
+        <section id="screen-select" class="hidden space-y-4">
+            <!-- Gentle iOS/Android Home Screen Tip -->
+            <div id="install-tip-banner"
+                class="hidden bg-warmGray border border-gold/40 rounded-2xl p-3.5 flex items-start justify-between gap-3">
+                <div class="flex items-start gap-2.5 text-xs text-forest/85 leading-relaxed">
+                    <span class="text-base shrink-0">📲</span>
+                    <p id="install-tip-text"></p>
+                </div>
+                <button type="button" onclick="dismissInstallTip()" aria-label="Dismiss tip"
+                    class="text-xs text-forest/45 hover:text-forest px-1 shrink-0">✕</button>
             </div>
+
+            <div class="text-center pb-2 space-y-1">
+                <h2 class="font-serif text-2xl md:text-3xl font-bold text-forest">Choose an Adventure</h2>
+                <p class="text-xs text-forest/65">Pick any story, fill in the blanks without peeking, and watch our family come to life.</p>
+            </div>
+
             <div id="story-list" class="space-y-3"></div>
-        </div>
+        </section>
 
-        <!-- Mad Lib Inputs Screen -->
-        <div id="screen-inputs" class="hidden bg-white p-6 rounded-2xl page-card border border-forest/10 space-y-4">
-            <div class="flex items-center justify-between border-b border-forest/10 pb-3">
-                <button onclick="showSelect()" class="text-xs text-forest/60 hover:text-forest">← Back</button>
-                <h3 id="input-story-title" class="font-serif font-bold text-sm text-forest">Story Inputs</h3>
-                <div></div>
+        <!-- Card-by-Card Zero-Spoiler Mad Lib Wizard -->
+        <section id="screen-inputs"
+            class="hidden bg-white p-6 md:p-7 rounded-3xl page-card border border-forest/10 space-y-5">
+            <div class="flex items-center justify-between border-b border-forest/10 pb-3.5 gap-2">
+                <div class="min-w-0">
+                    <span id="wizard-story-badge"
+                        class="inline-block text-[10px] font-semibold uppercase tracking-wider text-gold">Storybook</span>
+                    <h3 id="wizard-story-title" class="font-serif font-bold text-base text-forest truncate">Story Inputs</h3>
+                </div>
+                <span id="wizard-step-label"
+                    class="text-xs font-semibold px-2.5 py-1 rounded-full bg-warmGray text-forest/75 shrink-0">
+                    Prompt 1 of 5
+                </span>
             </div>
-            <div id="input-fields" class="space-y-3 max-h-[60vh] overflow-y-auto pr-1"></div>
-            <button onclick="submitMadLibs()"
-                class="w-full py-3.5 bg-forest text-white font-bold rounded-xl hover:bg-forest/90 transition shadow-lg shadow-forest/10">
-                Generate Storybook 🎨
-            </button>
-        </div>
 
-        <!-- Loading Screen -->
-        <div id="screen-loading"
-            class="hidden text-center py-12 space-y-4 bg-white p-8 rounded-2xl page-card border border-forest/10">
+            <!-- Progress Dots -->
+            <div id="wizard-dots" class="flex items-center justify-center gap-1.5"></div>
+
+            <!-- Active Single-Prompt Card Stage -->
+            <div id="wizard-card-stage" class="py-2 min-h-[175px]"></div>
+
+            <!-- Wizard Controls -->
+            <div class="flex items-center gap-3 pt-2 border-t border-forest/10">
+                <button type="button" id="wizard-back-btn" onclick="wizardBack()"
+                    class="px-4 py-3 rounded-xl border border-forest/15 text-xs font-semibold text-forest/75 hover:bg-warmGray transition">
+                    ← Back
+                </button>
+                <button type="button" id="wizard-next-btn" onclick="wizardNext()"
+                    class="flex-grow py-3.5 bg-forest text-white font-bold text-sm rounded-xl hover:bg-forest/90 transition shadow-md shadow-forest/10">
+                    Next Prompt →
+                </button>
+            </div>
+        </section>
+
+        <!-- Loading / Illustrating Screen -->
+        <section id="screen-loading"
+            class="hidden text-center py-12 px-7 space-y-5 bg-white rounded-3xl page-card border border-gold/35">
             <div class="inline-block animate-spin text-4xl">🎨</div>
-            <h3 class="font-serif text-xl font-bold text-forest">Illustrating Your Story...</h3>
-            <p id="loading-progress" class="text-xs text-forest/70">Seeding illustrations with reference photos...</p>
-            <div class="w-full bg-warmGray h-2 rounded-full overflow-hidden max-w-xs mx-auto">
-                <div id="loading-bar" class="bg-forest h-full w-0 transition-all duration-300"></div>
+            <div class="space-y-1.5">
+                <p id="loading-story-title"
+                    class="text-[11px] font-semibold uppercase tracking-widest text-gold">Storybook</p>
+                <h3 class="font-serif text-2xl font-bold text-forest">Illustrating Your Story...</h3>
+                <p id="loading-quip" class="text-sm text-forest/75 italic">Sketching your favorite characters...</p>
             </div>
-        </div>
-
-        <!-- Story Display Screen -->
-        <div id="screen-reader" class="hidden space-y-6">
-            <div class="flex justify-between items-center no-print">
-                <button onclick="showSelect()" class="text-xs font-semibold text-forest/70 hover:text-forest">←
-                    Library</button>
-                <button onclick="window.print()"
-                    class="text-xs font-semibold px-3 py-1.5 bg-warmGray rounded-lg hover:bg-forest hover:text-white transition">🖨️
-                    Save PDF</button>
+            <div class="space-y-2 max-w-xs mx-auto pt-1">
+                <div class="w-full bg-warmGray h-2.5 rounded-full overflow-hidden border border-forest/5">
+                    <div id="loading-bar" class="bg-forest h-full w-0 transition-all duration-500 rounded-full"></div>
+                </div>
+                <p id="loading-progress" class="text-xs text-forest/55 font-medium">Preparing page 1...</p>
             </div>
-            <div id="reader-pages" class="space-y-8"></div>
-        </div>
+        </section>
 
-        <!-- Bookshelf Screen -->
-        <div id="screen-bookshelf" class="hidden space-y-4">
-            <div class="flex justify-between items-center mb-4">
-                <h2 class="font-serif text-xl font-bold">Saved Keepsake Books</h2>
-                <button onclick="showSelect()" class="text-xs text-forest/60 hover:text-forest">← New Story</button>
+        <!-- Page-Turning Picture Book Reader Screen -->
+        <section id="screen-reader" class="hidden space-y-4">
+            <div class="flex justify-between items-center">
+                <button type="button" onclick="showSelect()"
+                    class="text-xs font-semibold text-forest/70 hover:text-forest transition">
+                    ← Library
+                </button>
+                <button type="button" onclick="window.print()"
+                    class="text-xs font-semibold px-3 py-1.5 bg-warmGray rounded-lg hover:bg-forest hover:text-white border border-forest/10 transition">
+                    🖨️ Save PDF
+                </button>
+            </div>
+
+            <!-- Interactive Swipeable Slide Stage -->
+            <div id="reader-stage" class="select-none"></div>
+
+            <!-- Reader Pagination Bar -->
+            <div class="flex items-center justify-between gap-2 pt-1">
+                <button type="button" id="reader-prev-btn" onclick="prevReaderSlide()"
+                    class="px-4 py-2.5 rounded-xl bg-white border border-forest/15 text-xs font-semibold text-forest hover:bg-warmGray transition disabled:opacity-35 disabled:pointer-events-none">
+                    ← Prev
+                </button>
+                <div id="reader-dots" class="flex items-center justify-center gap-1.5 flex-wrap"></div>
+                <button type="button" id="reader-next-btn" onclick="nextReaderSlide()"
+                    class="px-4 py-2.5 rounded-xl bg-forest text-white text-xs font-semibold hover:bg-forest/90 transition disabled:opacity-35 disabled:pointer-events-none">
+                    Next →
+                </button>
+            </div>
+            <p class="text-center text-[11px] text-forest/40">Tip: Swipe left or right to turn pages</p>
+        </section>
+
+        <!-- Keepsake Bookshelf Screen -->
+        <section id="screen-bookshelf" class="hidden space-y-4">
+            <div class="flex justify-between items-center pb-1">
+                <div>
+                    <h2 class="font-serif text-2xl font-bold text-forest">Saved Keepsake Books</h2>
+                    <p class="text-xs text-forest/60">Stored safely right here on your device.</p>
+                </div>
+                <button type="button" onclick="showSelect()"
+                    class="text-xs font-semibold px-3 py-1.5 rounded-full bg-warmGray text-forest hover:bg-forest hover:text-white transition">
+                    + New Story
+                </button>
             </div>
             <div id="bookshelf-list" class="space-y-3"></div>
-        </div>
+        </section>
 
     </main>
 
-    <footer class="py-4 text-center text-xs text-forest/40 border-t border-forest/5 no-print">
+    <!-- Print-Only Multi-Page Keepsake Book Layout -->
+    <div id="print-book" aria-hidden="true"></div>
+
+    <!-- Christmas Dedication Note Dialog -->
+    <dialog id="dialog-dedication" class="heirloom-dialog no-print" aria-labelledby="dedication-heading">
+        <div
+            class="bg-cream rounded-3xl p-6 md:p-8 border-2 border-gold/45 shadow-2xl max-h-[85vh] overflow-y-auto space-y-5">
+            <div class="text-center space-y-1.5 border-b border-gold/30 pb-4">
+                <div class="text-2xl">💌✨</div>
+                <h2 id="dedication-heading" class="font-serif text-2xl font-bold text-forest">Mary,</h2>
+            </div>
+
+            <div class="font-serif text-[15px] md:text-base leading-relaxed text-forest/90 space-y-4">
+                <p>
+                    From the beginning, my favorite story has been ours. It's been a comedy, a rom-com, a nail-biter, a
+                    sweet family tale. It's been a novel, a series, a seasonal adventure. The journey of all journeys,
+                    and still in the making.
+                </p>
+                <p>
+                    Through it all, you have been our family's hero, caretaker, organizer, and playmate. You've been my
+                    best date, my best friend, the best partner, and the wife of my dreams. I admire you as a mommy and
+                    a teacher, as a Jesus follower and theologian. I love the way you always try your hardest to keep
+                    writing the best story for our family. You should know, in every chapter <em>you</em> are my
+                    favorite character.
+                </p>
+                <p>
+                    Now, I hope these special stories bring you smiles and laughter. I hope they are as funny and sweet
+                    as you are, and that you enjoy them many times over, just as I've enjoyed you. May they be a fun
+                    addition to the bookshelf of our life. Merry Christmas, my love ❤️
+                </p>
+                <div class="pt-2 space-y-1">
+                    <p class="font-bold text-forest">— Your best supporting character, JC</p>
+                    <p class="text-sm italic text-forest/65">Christmas 2026</p>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <button type="button" onclick="closeDedicationDialog()"
+                    class="w-full py-3.5 bg-forest text-white font-semibold rounded-xl hover:bg-forest/90 transition shadow-md shadow-forest/10">
+                    Open My Bookshelf →
+                </button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Delete Confirmation Dialog -->
+    <dialog id="dialog-delete" class="heirloom-dialog no-print" aria-labelledby="delete-heading">
+        <div class="bg-white rounded-3xl p-6 border border-forest/15 shadow-2xl space-y-4 text-center">
+            <div class="text-3xl">📚</div>
+            <div class="space-y-1.5">
+                <h3 id="delete-heading" class="font-serif text-lg font-bold text-forest">Remove From Shelf?</h3>
+                <p class="text-xs text-forest/70 leading-relaxed">
+                    Are you sure you want to remove <strong id="delete-book-title" class="text-forest"></strong> from your saved books? This can't be undone.
+                </p>
+            </div>
+            <div class="flex items-center gap-2.5 pt-2">
+                <button type="button" onclick="cancelDeleteBook()"
+                    class="flex-1 py-2.5 rounded-xl border border-forest/15 text-xs font-semibold text-forest hover:bg-warmGray transition">
+                    Keep Book
+                </button>
+                <button type="button" onclick="confirmDeleteBook()"
+                    class="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-xs font-semibold hover:bg-red-700 transition">
+                    Remove
+                </button>
+            </div>
+        </div>
+    </dialog>
+
+    <footer class="py-4 text-center text-xs text-forest/45 border-t border-forest/5 no-print">
         Made with ❤️ for Mary — Christmas 2026
     </footer>
 
-    <script>
-        // Deployed Google Apps Script proxy endpoint
-        const PROXY_URL = "https://script.google.com/macros/s/AKfycbx0RvsDNaDUlZMWMBTDsFsqtHZx0lsqh285z846FIaulNROk21WSUQbZha3SBhgOGFIpg/exec";
-
-        const STORIES = [
-            {
-                id: "super-mommy",
-                title: "Super Mommy & Captain Ransom",
-                inputs: [
-                    { key: "coffee", label: "Favorite Type of Bold Coffee" },
-                    { key: "snack", label: "Favorite Dark Chocolate / Treat" },
-                    { key: "villain", label: "Silly Household Nemesis (e.g. Laundry Monster)" },
-                    { key: "catchphrase", label: "Family Inside-Joke Catchphrase" }
-                ],
-                pages: [
-                    {
-                        characters: ["mary", "ransom"],
-                        prompt: "Vibrant Saturday-morning comic book style, bold lines, cinematic morning sunlight in a cozy Georgia home",
-                        text: "Dawn broke over Conyers as Super Mommy poured a piping hot cup of {{coffee}}. Next to her, Captain Ransom adjusted his invisible cape, ready to tackle the day's great chaos."
-                    },
-                    {
-                        characters: ["mary", "ransom", "hobbs"],
-                        prompt: "Action comic frame, dynamic superhero posture, dramatic shadows, cute German Shepherd assistant",
-                        text: "Suddenly, the menacing {{villain}} struck! But Super Mommy powered up with a bite of {{snack}}, while Inspector Hobbs barked tactical support. Super Mommy shouted, '{{catchphrase}}!'"
-                    }
-                ]
-            },
-            {
-                id: "one-with-mary",
-                title: "The One With Mary Sosia",
-                inputs: [
-                    { key: "drink", label: "Cozy Warm Beverage" },
-                    { key: "topic", label: "Deep Apologetics / Historical Topic" },
-                    { key: "snack", label: "Comfort Snack" }
-                ],
-                pages: [
-                    {
-                        characters: ["mary"],
-                        prompt: "Warm 90s sitcom TV-still, orange velvet couch cozy coffeehouse aesthetic, soft film grain",
-                        text: "In a cozy coffeehouse corner, Mary sat with her favorite {{drink}}, deep into an invigorating study of {{topic}}."
-                    },
-                    {
-                        characters: ["mary", "hobbs"],
-                        prompt: "90s sitcom apartment scene, warm lighting, cozy aesthetic with a noble German Shepherd nearby",
-                        text: "Surrounded by notes and a plate of fresh {{snack}}, she cracked the exact historical context with intentionality and joy, ready to share her brilliant insights."
-                    }
-                ]
-            },
-            {
-                id: "maltese-milkbone",
-                title: "The Maltese Milk-Bone",
-                inputs: [
-                    { key: "missing_item", label: "Missing Household Object" },
-                    { key: "location", label: "Cozy Room in the House" },
-                    { key: "interrogation_word", label: "Funny Suspicious Word" }
-                ],
-                pages: [
-                    {
-                        characters: ["mary", "hobbs"],
-                        prompt: "High-contrast 1940s film noir style, dramatic window blinds shadow, vintage detective aesthetic",
-                        text: "It was a stormy Tuesday night. Detective Mary and Inspector Hobbs took the case of the missing {{missing_item}} last seen in the {{location}}."
-                    },
-                    {
-                        characters: ["mary", "hobbs"],
-                        prompt: "Film noir detective office, magnifying glass, shadows, moody vintage lighting",
-                        text: "Hobbs sniffed out a clue near the couch. Mary looked closely and whispered, 'This clue is completely {{interrogation_word}}.' Case closed before bedtime."
-                    }
-                ]
-            },
-            {
-                id: "cat-hatastrophe",
-                title: "The Cat-in-the-Hat Catastrophe",
-                inputs: [
-                    { key: "gadget", label: "Wacky Household Object" },
-                    { key: "food", label: "Silly Breakfast Food" }
-                ],
-                pages: [
-                    {
-                        characters: ["mary", "chris", "allie"],
-                        prompt: "Whimsical Dr. Seuss inspired watercolor and ink illustration, playful primary colors, cartoonish energy",
-                        text: "When the LaFays stopped by for a quick hello, Ransom pulled out a mysterious {{gadget}} that started bouncing around the living room!"
-                    },
-                    {
-                        characters: ["mary", "ransom", "hobbs"],
-                        prompt: "Dr. Seuss storybook style, chaotic fun room, whimsical watercolor background",
-                        text: "Mary saved the day by serving a tower of {{food}}, bringing instant peace and laughter to the chaotic room."
-                    }
-                ]
-            },
-            {
-                id: "first-date-wild",
-                title: "What If: Our First Date Gone Wild",
-                inputs: [
-                    { key: "animal", label: "Exotic Animal" },
-                    { key: "spicy_food", label: "Spicy Food Item" }
-                ],
-                pages: [
-                    {
-                        characters: ["mary", "jc"],
-                        prompt: "Warm Pixar-inspired 3D storybook aesthetic, romantic cafe setting, cinematic lighting",
-                        text: "In an alternate timeline, JC and Mary's first date took an unexpected turn when a rogue {{animal}} wandered into the cozy bistro."
-                    },
-                    {
-                        characters: ["mary", "jc"],
-                        prompt: "Pixar 3D animation style, expressive funny faces, warm lighting, cozy restaurant scene",
-                        text: "JC tried to act cool while Mary calmly handled the situation using a plate of {{spicy_food}}. It was the exact moment JC knew she was The One."
-                    }
-                ]
-            },
-            {
-                id: "apologetics-time-traveler",
-                title: "The Apologetics Time-Traveler",
-                inputs: [
-                    { key: "coffee_order", label: "Essential Morning Coffee Order" },
-                    { key: "modern_item", label: "Random Modern Item in Your Purse" },
-                    { key: "scripture_topic", label: "Fascinating Biblical / Jewish Context Topic" },
-                    { key: "reaction_word", label: "Dramatic Reaction Word (e.g. Gobsmacked)" }
-                ],
-                pages: [
-                    {
-                        characters: ["mary", "jc"],
-                        prompt: "Historical painterly graphic novel style, golden-hour sunlight over a 1st-century Jerusalem stone courtyard, ancient scrolls, warm oil-and-ink textures, expressive faces",
-                        text: "Mid-sip of her {{coffee_order}}, Mary stepped through a shimmering portal and landed in 1st-century Jerusalem—with JC right beside her, clutching a {{modern_item}} like it was an ancient relic."
-                    },
-                    {
-                        characters: ["mary", "jc", "hobbs"],
-                        prompt: "Historical painterly graphic novel panel, warm lantern-lit marketplace conversation in ancient Jerusalem, olive trees and parchment scrolls, noble German Shepherd sitting attentively beside them",
-                        text: "When a crowd of curious scholars gathered, Mary unpacked the rich Jewish historical context of {{scripture_topic}} with such clarity and warmth that everyone was completely {{reaction_word}}—while Hobbs earned three ancient pita crusts for moral support."
-                    }
-                ]
-            },
-            {
-                id: "sosia-collective-launch",
-                title: "Sosia Collective Launch Day",
-                inputs: [
-                    { key: "product_name", label: "Ridiculous New Product Name" },
-                    { key: "buzzword", label: "Over-the-Top Startup Buzzword" },
-                    { key: "snack_demand", label: "Toddler's Non-Negotiable Snack" },
-                    { key: "celebration_treat", label: "Victory Treat (e.g. Dark Chocolate Truffles)" }
-                ],
-                pages: [
-                    {
-                        characters: ["mary", "jc", "ransom"],
-                        prompt: "Expressive editorial storyboard panel, comedic mockumentary TV framing, bright cozy home studio office, lively ink outlines and warm gouache colors",
-                        text: "Five minutes before Sosia Collective unveiled '{{product_name}}' to the world, JC gave an earnest camera interview calling it '{{buzzword}}'—right as Chief Chaos Officer Ransom launched a full-scale mutiny demanding {{snack_demand}}."
-                    },
-                    {
-                        characters: ["mary", "ransom", "hobbs"],
-                        prompt: "Expressive editorial storyboard illustration, triumphant comedic freeze-frame in a sunlit living room, playful ink and watercolor editorial style, happy German Shepherd watching proudly",
-                        text: "Without breaking a sweat, Mary negotiated peace with snacks in one hand and hit 'Publish' with the other. The launch went viral, Hobbs approved with a dignified tail wag, and the team celebrated with {{celebration_treat}}."
-                    }
-                ]
-            },
-            {
-                id: "silly-family-christmas",
-                title: "Silly Family Christmas",
-                inputs: [
-                    { key: "holiday_drink", label: "Cozy Christmas Morning Drink" },
-                    { key: "tree_topper", label: "Absurd Substitute Christmas Tree Topper" },
-                    { key: "gift_item", label: "Ridiculously Unexpected Wrapped Gift" },
-                    { key: "carol_twist", label: "Silly Holiday Shout or Sound Effect" }
-                ],
-                pages: [
-                    {
-                        characters: ["mary", "jc", "ransom"],
-                        prompt: "Warm vintage Christmas picture book watercolor and colored pencil illustration, glowing evergreen tree with twinkling gold lights, cozy forest-green and cream living room, joyful holiday morning",
-                        text: "Christmas morning in Conyers began with steaming mugs of {{holiday_drink}} and a sudden gasp—Ransom had proudly crowned the Christmas tree with a {{tree_topper}} while JC insisted it looked 'very intentional.'"
-                    },
-                    {
-                        characters: ["mary", "chris", "allie"],
-                        prompt: "Warm vintage holiday storybook watercolor illustration, festive dining room filled with evergreen garlands, twinkling lights, wrapped presents, joyful laughter among close friends",
-                        text: "When Chris and Allie arrived with arms full of presents, everyone unwrapped a mysterious box containing a {{gift_item}}—sparking a wave of laughter and a chorus of '{{carol_twist}}!'"
-                    },
-                    {
-                        characters: ["mary", "ransom", "hobbs"],
-                        prompt: "Cozy golden-hour Christmas evening storybook watercolor illustration, glowing fireplace, warm knitted blankets, twinkling tree lights, loving mother, smiling 3-year-old boy, and noble German Shepherd",
-                        text: "By evening, with twinkling lights reflecting in the window and Hobbs snoozing by the hearth, Mary looked around at the joyful chaos and smiled—grateful for another unforgettable Christmas together."
-                    }
-                ]
-            }
-        ];
-
-        let currentStory = null;
-        let filledInputs = {};
-        let passcode = sessionStorage.getItem('mary_passcode') || '';
-
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            if (passcode) {
-                showSelect();
-            } else {
-                showScreen('screen-auth');
-            }
-        });
-
-        function showScreen(id) {
-            ['screen-auth', 'screen-select', 'screen-inputs', 'screen-loading', 'screen-reader', 'screen-bookshelf'].forEach(s => {
-                document.getElementById(s).classList.add('hidden');
-            });
-            document.getElementById(id).classList.remove('hidden');
-        }
-
-        async function verifyPasscode() {
-            const input = document.getElementById('passcode-input').value.trim();
-            const errEl = document.getElementById('auth-error');
-            const btn = document.getElementById('auth-submit-btn');
-
-            if (!input) return;
-            btn.disabled = true;
-            btn.innerText = "Verifying...";
-            errEl.classList.add('hidden');
-
-            try {
-                // Use text/plain + credentials:'omit' to avoid CORS preflight and multi-account redirect issues with Google Apps Script
-                const res = await fetch(PROXY_URL, {
-                    method: 'POST',
-                    mode: 'cors',
-                    credentials: 'omit',
-                    redirect: 'follow',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ passcode: input, action: 'verify' })
-                });
-                const data = await res.json();
-                if (data.ok) {
-                    passcode = input;
-                    sessionStorage.setItem('mary_passcode', passcode);
-                    showSelect();
-                } else {
-                    errEl.innerText = data.error || "Incorrect passcode. Check your card!";
-                    errEl.classList.remove('hidden');
-                }
-            } catch (err) {
-                console.error("Passcode verification error:", err);
-                errEl.innerText = window.location.protocol === 'file:'
-                    ? "Connection blocked from local file:// view. Open via https://jcsosia.github.io/mary/ or a local server."
-                    : "Connection error. Please try again.";
-                errEl.classList.remove('hidden');
-            } finally {
-                btn.disabled = false;
-                btn.innerText = "Unlock Magic";
-            }
-        }
-
-        function showSelect() {
-            showScreen('screen-select');
-            const list = document.getElementById('story-list');
-            list.innerHTML = STORIES.map(s => `
-        <div onclick="startStory('${s.id}')" class="bg-white p-5 rounded-xl border border-forest/10 hover:border-forest/40 cursor-pointer transition flex items-center justify-between page-card">
-          <div>
-            <h3 class="font-serif font-bold text-forest text-base">${escapeHtml(s.title)}</h3>
-            <p class="text-xs text-forest/60">${s.pages.length} Pages • Custom Photo Seeded</p>
-          </div>
-          <span class="text-xl text-forest/40">→</span>
-        </div>
-      `).join('');
-        }
-
-        function startStory(id) {
-            currentStory = STORIES.find(s => s.id === id);
-            filledInputs = {};
-            document.getElementById('input-story-title').innerText = currentStory.title;
-            const container = document.getElementById('input-fields');
-            container.innerHTML = currentStory.inputs.map(inp => `
-        <div>
-          <label class="block text-xs font-semibold text-forest/80 mb-1">${escapeHtml(inp.label)}</label>
-          <input type="text" data-key="${escapeHtml(inp.key)}" class="madlib-input w-full px-3 py-2.5 rounded-lg border border-forest/20 focus:outline-none focus:ring-2 focus:ring-forest/30 text-sm" placeholder="Fill in the blank...">
-        </div>
-      `).join('');
-            showScreen('screen-inputs');
-        }
-
-        async function submitMadLibs() {
-            const inputEls = document.querySelectorAll('.madlib-input');
-            let allValid = true;
-            inputEls.forEach(el => {
-                const val = el.value.trim();
-                if (!val) {
-                    el.classList.add('border-red-400');
-                    allValid = false;
-                } else {
-                    el.classList.remove('border-red-400');
-                    filledInputs[el.dataset.key] = val;
-                }
-            });
-
-            if (!allValid) return;
-
-            showScreen('screen-loading');
-            const generatedPages = [];
-            const totalPages = currentStory.pages.length;
-
-            for (let i = 0; i < totalPages; i++) {
-                const page = currentStory.pages[i];
-                const progressPct = Math.round(((i) / totalPages) * 100);
-                document.getElementById('loading-bar').style.width = `${progressPct}%`;
-                document.getElementById('loading-progress').innerText = `Illustrating page ${i + 1} of ${totalPages}...`;
-
-                let interpolatedText = page.text;
-                Object.keys(filledInputs).forEach(k => {
-                    interpolatedText = interpolatedText.replaceAll(`{{${k}}}`, filledInputs[k]);
-                });
-
-                const imageBase64 = await generateImage(page.prompt, page.characters);
-
-                generatedPages.push({
-                    text: interpolatedText,
-                    image: imageBase64,
-                    characters: page.characters
-                });
-            }
-
-            document.getElementById('loading-bar').style.width = `100%`;
-
-            const completedBook = {
-                id: currentStory.id + '_' + Date.now(),
-                title: currentStory.title,
-                date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-                pages: generatedPages
-            };
-
-            saveToBookshelf(completedBook);
-            renderStoryReader(completedBook);
-        }
-
-        async function generateImage(scenePrompt, characters) {
-            try {
-                const res = await fetch(PROXY_URL, {
-                    method: 'POST',
-                    mode: 'cors',
-                    credentials: 'omit',
-                    redirect: 'follow',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        passcode: passcode,
-                        action: 'generate_image',
-                        prompt: scenePrompt,
-                        characters: characters
-                    })
-                });
-                const data = await res.json();
-                if (data.ok && data.imageBase64) {
-                    return data.imageBase64;
-                }
-            } catch (e) {
-                console.error("Image generation error", e);
-            }
-            return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="%23F3EFE6"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="%231E3A2F" font-family="sans-serif">Illustration Preview</text></svg>';
-        }
-
-        function renderStoryReader(book) {
-            const container = document.getElementById('reader-pages');
-            container.innerHTML = book.pages.map((p, idx) => `
-        <div class="bg-white rounded-2xl p-6 page-card border border-forest/10 space-y-4 print-page">
-          <div class="aspect-[4/3] w-full rounded-xl overflow-hidden bg-warmGray">
-            <img src="${p.image}" class="w-full h-full object-cover" alt="Story Illustration Page ${idx + 1}">
-          </div>
-          <p class="font-serif text-base leading-relaxed text-forest">${escapeHtml(p.text)}</p>
-          <div class="text-right text-xs text-forest/40 font-mono">Page ${idx + 1} of ${book.pages.length}</div>
-        </div>
-      `).join('');
-            showScreen('screen-reader');
-        }
-
-        function saveToBookshelf(book) {
-            let bookshelf = JSON.parse(localStorage.getItem('mary_bookshelf') || '[]');
-            bookshelf.unshift(book);
-            if (bookshelf.length > 12) bookshelf = bookshelf.slice(0, 12);
-            try {
-                localStorage.setItem('mary_bookshelf', JSON.stringify(bookshelf));
-            } catch (e) {
-                console.warn("LocalStorage full, trimming storage", e);
-            }
-        }
-
-        function showBookshelf() {
-            const bookshelf = JSON.parse(localStorage.getItem('mary_bookshelf') || '[]');
-            const container = document.getElementById('bookshelf-list');
-            if (bookshelf.length === 0) {
-                container.innerHTML = `<div class="text-center py-8 text-xs text-forest/60">No saved books yet. Create your first adventure!</div>`;
-            } else {
-                container.innerHTML = bookshelf.map(b => `
-          <div onclick='openSavedBook(${JSON.stringify(b.id)})' class="bg-white p-4 rounded-xl border border-forest/10 hover:border-forest/40 cursor-pointer flex items-center justify-between page-card">
-            <div>
-              <h4 class="font-serif font-bold text-forest text-sm">${escapeHtml(b.title)}</h4>
-              <p class="text-xs text-forest/50">${escapeHtml(b.date)} • ${b.pages.length} pages</p>
-            </div>
-            <span class="text-xs font-semibold px-2.5 py-1 bg-warmGray text-forest rounded-md">Read →</span>
-          </div>
-        `).join('');
-            }
-            showScreen('screen-bookshelf');
-        }
-
-        function openSavedBook(bookId) {
-            const bookshelf = JSON.parse(localStorage.getItem('mary_bookshelf') || '[]');
-            const book = bookshelf.find(b => b.id === bookId);
-            if (book) {
-                renderStoryReader(book);
-            }
-        }
-    </script>
+    <script src="stories.js" defer></script>
+    <script src="app.js" defer></script>
 </body>
 
 </html>
