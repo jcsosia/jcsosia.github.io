@@ -1099,7 +1099,7 @@
                     </div>
 
                     <div class="space-y-2.5 pt-2">
-                        <button type="button" onclick="window.print()"
+                        <button type="button" onclick="printActiveBook()"
                             class="w-full py-3 bg-forest text-white font-semibold rounded-xl hover:bg-forest/90 transition">
                             🖨️ Save Printable PDF
                         </button>
@@ -1309,6 +1309,30 @@
         document.body.appendChild(link);
         link.click();
         link.remove();
+    }
+
+    function printActiveBook() {
+        const defaultTitle = "Mary's Storybook Mad Libs";
+        if (activeBook && activeBook.title) {
+            const cleanTitle = String(activeBook.title)
+                .replace(/:/g, ' -')
+                .replace(/[\\/*?"<>|]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+            const cleanDate = activeBook.date
+                ? String(activeBook.date).replace(/[\\/:*?"<>|]/g, '').trim()
+                : '';
+            document.title = cleanDate ? `${cleanTitle} (${cleanDate})` : cleanTitle;
+        }
+
+        const restoreTitle = () => {
+            document.title = defaultTitle;
+            window.removeEventListener('afterprint', restoreTitle);
+        };
+        window.addEventListener('afterprint', restoreTitle, { once: true });
+        window.print();
+        // Fallback restore for mobile browsers that don't always fire afterprint
+        setTimeout(restoreTitle, 3000);
     }
 
     function renderPrintBook(book) {
@@ -1777,6 +1801,7 @@
     window.reillustratePage = reillustratePage;
     window.revertPageIllustration = revertPageIllustration;
     window.downloadPageArt = downloadPageArt;
+    window.printActiveBook = printActiveBook;
     window.openPageLightbox = openPageLightbox;
     window.closeLightbox = closeLightbox;
     window.resetLightboxZoom = resetLightboxZoom;
