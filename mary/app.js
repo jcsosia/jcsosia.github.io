@@ -992,8 +992,15 @@
                         <span>${escapeHtml(activeBook.badge || 'Keepsake Edition')}</span>
                     </div>
 
-                    <div class="aspect-[4/3] w-full rounded-2xl overflow-hidden bg-warmGray border border-forest/10 shadow-inner">
-                        <img src="${coverImg}" class="w-full h-full object-cover" alt="${escapeHtml(activeBook.title)} Cover">
+                    <div onclick="openPageLightbox(0, true)" role="button" tabindex="0"
+                        aria-label="Tap to zoom cover illustration"
+                        onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openPageLightbox(0, true); }"
+                        class="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-warmGray border border-forest/10 shadow-inner cursor-zoom-in group">
+                        <img src="${coverImg}" class="w-full h-full object-cover transition duration-300 group-hover:scale-[1.015]" alt="${escapeHtml(activeBook.title)} Cover">
+                        <span aria-hidden="true"
+                            class="absolute bottom-2.5 right-2.5 w-7 h-7 rounded-full bg-black/45 text-white/90 backdrop-blur-sm text-xs flex items-center justify-center pointer-events-none shadow-sm">
+                            ⤢
+                        </span>
                     </div>
 
                     <div class="space-y-2 pt-1">
@@ -1055,9 +1062,16 @@
 
             stage.innerHTML = `
                 <article class="bg-white rounded-3xl p-5 md:p-6 page-card border border-forest/10 space-y-5 reader-fade">
-                    <div class="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-warmGray border border-forest/10">
-                        <img id="reader-page-img" src="${pageImg}" class="w-full h-full object-cover"
+                    <div onclick="openPageLightbox(${pageIdx}, false)" role="button" tabindex="0"
+                        aria-label="Tap to zoom page ${pageIdx + 1} illustration"
+                        onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openPageLightbox(${pageIdx}, false); }"
+                        class="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-warmGray border border-forest/10 cursor-zoom-in group">
+                        <img id="reader-page-img" src="${pageImg}" class="w-full h-full object-cover transition duration-300 group-hover:scale-[1.015]"
                             alt="Story Illustration Page ${pageIdx + 1}">
+                        <span aria-hidden="true"
+                            class="absolute bottom-2.5 right-2.5 w-7 h-7 rounded-full bg-black/45 text-white/90 backdrop-blur-sm text-xs flex items-center justify-center pointer-events-none shadow-sm">
+                            ⤢
+                        </span>
                         <div id="reillustrate-overlay"
                             class="hidden absolute inset-0 bg-cream/85 backdrop-blur-sm flex flex-col items-center justify-center gap-2 text-forest">
                             <span class="text-3xl animate-spin">🎨</span>
@@ -1380,6 +1394,259 @@
         });
     }
 
+    // -------------------------------------------------------------------------
+    // Full-Screen Illustration Lightbox (Pinch, Double-Tap & Pan)
+    // -------------------------------------------------------------------------
+
+    const lb = {
+        scale: 1,
+        tx: 0,
+        ty: 0,
+        pinching: false,
+        panning: false,
+        draggingMouse: false,
+        moved: false,
+        startDist: 0,
+        startScale: 1,
+        startMidX: 0,
+        startMidY: 0,
+        startX: 0,
+        startY: 0,
+        startTx: 0,
+        startTy: 0,
+        lastTapTime: 0,
+        lastTapX: 0,
+        lastTapY: 0
+    };
+
+    function clampLightboxPan() {
+        const viewport = document.getElementById('lightbox-viewport');
+        const img = document.getElementById('lightbox-img');
+        if (!viewport || !img || lb.scale <= 1.01) {
+            lb.tx = 0;
+            lb.ty = 0;
+            return;
+        }
+        const maxX = Math.max(0, (img.offsetWidth * lb.scale - viewport.clientWidth) / 2);
+        const maxY = Math.max(0, (img.offsetHeight * lb.scale - viewport.clientHeight) / 2);
+        lb.tx = Math.max(-maxX, Math.min(maxX, lb.tx));
+        lb.ty = Math.max(-maxY, Math.min(maxY, lb.ty));
+    }
+
+    function applyLightboxTransform(animate = false) {
+        const img = document.getElementById('lightbox-img');
+        const viewport = document.getElementById('lightbox-viewport');
+        const resetBtn = document.getElementById('lightbox-reset-btn');
+        if (!img) return;
+
+        img.style.transition = animate ? 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+        img.style.transform = `translate3d(${lb.tx}px, ${lb.ty}px, 0) scale(${lb.scale})`;
+
+        const zoomed = lb.scale > 1.05;
+        if (resetBtn) resetBtn.classList.toggle('hidden', !zoomed);
+        if (viewport) {
+            viewport.classList.toggle('cursor-zoom-in', !zoomed);
+            viewport.classList.toggle('cursor-grab', zoomed);
+        }
+    }
+
+    function resetLightboxZoom(animate = true) {
+        lb.scale = 1;
+        lb.tx = 0;
+        lb.ty = 0;
+        applyLightboxTransform(animate);
+    }
+
+    function toggleLightboxZoomAt(clientX, clientY) {
+        const viewport = document.getElementById('lightbox-viewport');
+        if (!viewport) return;
+        if (lb.scale > 1.05) {
+            resetLightboxZoom(true);
+            return;
+        }
+        const rect = viewport.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const targetScale = 2.35;
+        lb.scale = targetScale;
+        lb.tx = (centerX - clientX) * (targetScale - 1);
+        lb.ty = (centerY - clientY) * (targetScale - 1);
+        clampLightboxPan();
+        applyLightboxTransform(true);
+    }
+
+    function openPageLightbox(pageIdx, isCover = false) {
+        if (!activeBook || isReillustrating) return;
+        const page = activeBook.pages && activeBook.pages[pageIdx];
+        if (!page) return;
+
+        const dialog = document.getElementById('dialog-lightbox');
+        const img = document.getElementById('lightbox-img');
+        const captionEl = document.getElementById('lightbox-caption');
+        if (!dialog || !img) return;
+
+        const fallbackLabel = isCover ? activeBook.title : `Page ${pageIdx + 1} Preview`;
+        img.src = safeImgSrc(page.image, fallbackLabel);
+        img.alt = isCover ? `${activeBook.title} Cover` : `Story Illustration Page ${pageIdx + 1}`;
+        if (captionEl) {
+            captionEl.innerText = isCover
+                ? `${activeBook.title} • Cover`
+                : `Page ${pageIdx + 1} of ${activeBook.pages.length}`;
+        }
+
+        resetLightboxZoom(false);
+        if (typeof dialog.showModal === 'function') {
+            if (!dialog.open) dialog.showModal();
+        } else {
+            dialog.setAttribute('open', '');
+        }
+    }
+
+    function closeLightbox() {
+        const dialog = document.getElementById('dialog-lightbox');
+        if (dialog) {
+            if (typeof dialog.close === 'function' && dialog.open) {
+                dialog.close();
+            } else {
+                dialog.removeAttribute('open');
+            }
+        }
+        resetLightboxZoom(false);
+    }
+
+    function setupLightboxGestures() {
+        const dialog = document.getElementById('dialog-lightbox');
+        const viewport = document.getElementById('lightbox-viewport');
+        if (!dialog || !viewport) return;
+
+        dialog.addEventListener('close', () => resetLightboxZoom(false));
+
+        viewport.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 2) {
+                lb.pinching = true;
+                lb.panning = false;
+                lb.moved = true;
+                const [t1, t2] = e.touches;
+                lb.startDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY) || 1;
+                lb.startScale = lb.scale;
+                lb.startMidX = (t1.clientX + t2.clientX) / 2;
+                lb.startMidY = (t1.clientY + t2.clientY) / 2;
+                lb.startTx = lb.tx;
+                lb.startTy = lb.ty;
+            } else if (e.touches.length === 1) {
+                const t = e.touches[0];
+                const now = Date.now();
+                const isDoubleTap = (now - lb.lastTapTime < 300) &&
+                    Math.hypot(t.clientX - lb.lastTapX, t.clientY - lb.lastTapY) < 42;
+
+                if (isDoubleTap) {
+                    e.preventDefault();
+                    lb.lastTapTime = 0;
+                    lb.panning = false;
+                    lb.moved = true;
+                    toggleLightboxZoomAt(t.clientX, t.clientY);
+                    return;
+                }
+
+                lb.lastTapTime = now;
+                lb.lastTapX = t.clientX;
+                lb.lastTapY = t.clientY;
+                lb.panning = lb.scale > 1.05;
+                lb.moved = false;
+                lb.startX = t.clientX;
+                lb.startY = t.clientY;
+                lb.startTx = lb.tx;
+                lb.startTy = lb.ty;
+            }
+        }, { passive: false });
+
+        viewport.addEventListener('touchmove', (e) => {
+            if (lb.pinching && e.touches.length === 2) {
+                e.preventDefault();
+                const [t1, t2] = e.touches;
+                const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+                const midX = (t1.clientX + t2.clientX) / 2;
+                const midY = (t1.clientY + t2.clientY) / 2;
+                lb.scale = Math.max(1, Math.min(4, lb.startScale * (dist / lb.startDist)));
+                lb.tx = lb.startTx + (midX - lb.startMidX);
+                lb.ty = lb.startTy + (midY - lb.startMidY);
+                clampLightboxPan();
+                applyLightboxTransform(false);
+            } else if (lb.panning && e.touches.length === 1) {
+                e.preventDefault();
+                const t = e.touches[0];
+                const dx = t.clientX - lb.startX;
+                const dy = t.clientY - lb.startY;
+                if (Math.abs(dx) > 4 || Math.abs(dy) > 4) lb.moved = true;
+                lb.tx = lb.startTx + dx;
+                lb.ty = lb.startTy + dy;
+                clampLightboxPan();
+                applyLightboxTransform(false);
+            }
+        }, { passive: false });
+
+        viewport.addEventListener('touchend', (e) => {
+            if (e.touches.length < 2) lb.pinching = false;
+            if (e.touches.length === 1 && lb.scale > 1.05) {
+                lb.panning = true;
+                lb.startX = e.touches[0].clientX;
+                lb.startY = e.touches[0].clientY;
+                lb.startTx = lb.tx;
+                lb.startTy = lb.ty;
+            } else if (e.touches.length === 0) {
+                lb.panning = false;
+                if (lb.scale <= 1.05) {
+                    resetLightboxZoom(true);
+                }
+            }
+        });
+
+        // Desktop double-click, wheel zoom, drag-to-pan, and tap-outside-to-close
+        viewport.addEventListener('dblclick', (e) => {
+            e.preventDefault();
+            toggleLightboxZoomAt(e.clientX, e.clientY);
+        });
+
+        viewport.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const factor = e.deltaY < 0 ? 1.18 : 0.85;
+            lb.scale = Math.max(1, Math.min(4, lb.scale * factor));
+            clampLightboxPan();
+            applyLightboxTransform(false);
+        }, { passive: false });
+
+        viewport.addEventListener('mousedown', (e) => {
+            if (lb.scale <= 1.05) return;
+            lb.draggingMouse = true;
+            lb.moved = false;
+            lb.startX = e.clientX;
+            lb.startY = e.clientY;
+            lb.startTx = lb.tx;
+            lb.startTy = lb.ty;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!lb.draggingMouse) return;
+            const dx = e.clientX - lb.startX;
+            const dy = e.clientY - lb.startY;
+            if (Math.abs(dx) > 4 || Math.abs(dy) > 4) lb.moved = true;
+            lb.tx = lb.startTx + dx;
+            lb.ty = lb.startTy + dy;
+            clampLightboxPan();
+            applyLightboxTransform(false);
+        });
+
+        window.addEventListener('mouseup', () => {
+            lb.draggingMouse = false;
+        });
+
+        viewport.addEventListener('click', (e) => {
+            if (e.target === viewport && !lb.moved && lb.scale <= 1.05) {
+                closeLightbox();
+            }
+        });
+    }
+
     function registerServiceWorker() {
         if (!('serviceWorker' in navigator)) return;
         if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
@@ -1409,6 +1676,9 @@
     window.goToReaderSlide = goToReaderSlide;
     window.reillustratePage = reillustratePage;
     window.downloadPageArt = downloadPageArt;
+    window.openPageLightbox = openPageLightbox;
+    window.closeLightbox = closeLightbox;
+    window.resetLightboxZoom = resetLightboxZoom;
     window.showBookshelf = showBookshelf;
     window.openSavedBook = openSavedBook;
     window.requestDeleteBook = requestDeleteBook;
@@ -1433,6 +1703,7 @@
     window.addEventListener('DOMContentLoaded', async () => {
         registerServiceWorker();
         setupReaderGestures();
+        setupLightboxGestures();
         updateOfflineBanner();
 
         // Allow backdrop click to close dialogs gently
