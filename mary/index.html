@@ -278,36 +278,40 @@
         </section>
 
         <!-- Card-by-Card Zero-Spoiler Mad Lib Wizard -->
-        <section id="screen-inputs"
-            class="hidden bg-white p-6 md:p-7 rounded-3xl page-card border border-forest/10 space-y-5">
-            <div class="flex items-center justify-between border-b border-forest/10 pb-3.5 gap-2">
-                <div class="min-w-0">
-                    <span id="wizard-story-badge"
-                        class="inline-block text-[10px] font-semibold uppercase tracking-wider text-gold">Storybook</span>
-                    <h3 id="wizard-story-title" class="font-serif font-bold text-base text-forest truncate">Story Inputs</h3>
-                </div>
-                <span id="wizard-step-label"
-                    class="text-xs font-semibold px-2.5 py-1 rounded-full bg-warmGray text-forest/75 shrink-0">
-                    Prompt 1 of 5
-                </span>
+        <section id="screen-inputs" class="hidden space-y-5">
+            <!-- Story Motif & Full Title Above Card -->
+            <div class="text-center space-y-1 px-2">
+                <span id="wizard-story-badge"
+                    class="inline-block text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">Storybook</span>
+                <h2 id="wizard-story-title"
+                    class="font-serif font-bold text-2xl md:text-3xl text-forest leading-tight">Story Inputs</h2>
             </div>
 
-            <!-- Progress Dots -->
-            <div id="wizard-dots" class="flex items-center justify-center gap-1.5"></div>
+            <!-- Active Prompt Card -->
+            <div class="bg-white p-6 md:p-7 rounded-3xl page-card border border-forest/10 space-y-5">
+                <!-- Centered Prompt Counter & Progress Dots -->
+                <div class="flex flex-col items-center gap-2.5 border-b border-forest/10 pb-4">
+                    <span id="wizard-step-label"
+                        class="text-xs font-semibold px-3 py-1 rounded-full bg-warmGray text-forest/75">
+                        Prompt 1 of 5
+                    </span>
+                    <div id="wizard-dots" class="flex items-center justify-center gap-1.5"></div>
+                </div>
 
-            <!-- Active Single-Prompt Card Stage -->
-            <div id="wizard-card-stage" class="py-2 min-h-[175px]"></div>
+                <!-- Active Single-Prompt Card Stage -->
+                <div id="wizard-card-stage" class="py-2 min-h-[175px]"></div>
 
-            <!-- Wizard Controls -->
-            <div class="flex items-center gap-3 pt-2 border-t border-forest/10">
-                <button type="button" id="wizard-back-btn" onclick="wizardBack()"
-                    class="px-4 py-3 rounded-xl border border-forest/15 text-xs font-semibold text-forest/75 hover:bg-warmGray transition">
-                    ← Back
-                </button>
-                <button type="button" id="wizard-next-btn" onclick="wizardNext()"
-                    class="flex-grow py-3.5 bg-forest text-white font-bold text-sm rounded-xl hover:bg-forest/90 transition shadow-md shadow-forest/10">
-                    Next Prompt →
-                </button>
+                <!-- Wizard Controls -->
+                <div class="flex items-center gap-3 pt-2 border-t border-forest/10">
+                    <button type="button" id="wizard-back-btn" onclick="wizardBack()"
+                        class="px-4 py-3 rounded-xl border border-forest/15 text-xs font-semibold text-forest/75 hover:bg-warmGray transition">
+                        ← Back
+                    </button>
+                    <button type="button" id="wizard-next-btn" onclick="wizardNext()"
+                        class="flex-grow py-3.5 bg-forest text-white font-bold text-sm rounded-xl hover:bg-forest/90 transition shadow-md shadow-forest/10">
+                        Next Prompt →
+                    </button>
+                </div>
             </div>
         </section>
 
