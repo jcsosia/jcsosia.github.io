@@ -1151,7 +1151,13 @@
                         <span class="text-xs font-mono text-forest/45">
                             Page ${pageIdx + 1} of ${activeBook.pages.length}
                         </span>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${page.previousImage && !page.previousImage.startsWith('data:image/svg+xml') ? `
+                            <button type="button" id="btn-revert-art" onclick="revertPageIllustration(${pageIdx})"
+                                class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-warmGray text-forest hover:bg-gold/25 border border-forest/10 transition"
+                                title="Switch between this illustration and the previous one">
+                                ↩ Revert
+                            </button>` : ''}
                             <button type="button" id="btn-reillustrate" onclick="reillustratePage(${pageIdx})"
                                 class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-warmGray text-forest hover:bg-gold/25 border border-forest/10 transition disabled:opacity-50"
                                 title="Generate a brand-new illustration for this page">
@@ -1239,6 +1245,10 @@
             const result = await generateImage(promptToUse, page.characters || ['mary']);
             if (result.ok) {
                 const compressed = await compressIllustration(result.imageBase64);
+                const prevImg = activeBook.pages[pageIdx].image;
+                if (prevImg && !activeBook.pages[pageIdx].isPlaceholder && !prevImg.startsWith('data:image/svg+xml')) {
+                    activeBook.pages[pageIdx].previousImage = prevImg;
+                }
                 activeBook.pages[pageIdx].image = compressed;
                 activeBook.pages[pageIdx].scenePrompt = promptToUse;
                 activeBook.pages[pageIdx].isPlaceholder = false;
@@ -1258,6 +1268,22 @@
             if (ov) ov.classList.add('hidden');
             if (b) b.disabled = false;
         }
+    }
+
+    async function revertPageIllustration(pageIdx) {
+        if (!activeBook || isReillustrating) return;
+        const page = activeBook.pages && activeBook.pages[pageIdx];
+        if (!page || !page.previousImage) return;
+
+        // Swap current and previous so Mary can toggle back and forth to compare!
+        const currentImg = page.image;
+        page.image = page.previousImage;
+        page.previousImage = (currentImg && !currentImg.startsWith('data:image/svg+xml')) ? currentImg : '';
+        page.isPlaceholder = false;
+
+        await saveBookToDB(activeBook);
+        renderPrintBook(activeBook);
+        renderReaderSlide();
     }
 
     function downloadPageArt(pageIdx) {
@@ -1749,6 +1775,7 @@
     window.nextReaderSlide = nextReaderSlide;
     window.goToReaderSlide = goToReaderSlide;
     window.reillustratePage = reillustratePage;
+    window.revertPageIllustration = revertPageIllustration;
     window.downloadPageArt = downloadPageArt;
     window.openPageLightbox = openPageLightbox;
     window.closeLightbox = closeLightbox;
