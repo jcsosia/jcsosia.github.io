@@ -1,7 +1,7 @@
 // Mary's Storybook Mad Libs — Lightweight Offline Service Worker
 // Caches the /mary/ app shell so saved IndexedDB storybooks can be re-read offline.
 
-const CACHE_NAME = 'mary-keepsake-v7';
+const CACHE_NAME = 'mary-keepsake-v8';
 const APP_SHELL = [
     './',
     './index.html',

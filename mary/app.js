@@ -709,13 +709,12 @@
                 >
                 <p id="wizard-error" class="text-xs text-red-600 hidden">Give this blank a fun word—or tap Inspire Me!</p>
 
-                <div class="flex items-center justify-between pt-1">
+                <div class="flex items-center pt-1">
                     <button type="button" onclick="inspireCurrentInput()"
                         class="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-full bg-warmGray text-forest hover:bg-gold/25 border border-forest/10 transition active:scale-95">
                         <span>🎲</span>
                         <span>Inspire Me</span>
                     </button>
-                    <span class="text-[11px] text-forest/40">No peeking at the story!</span>
                 </div>
             </div>
         `;
