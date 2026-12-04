@@ -384,9 +384,22 @@
         });
     }
 
-    function makePlaceholderSvg(label) {
-        const safeLabel = encodeURIComponent(label || 'Illustration Preview');
-        return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600"><rect width="800" height="600" fill="%23F3EFE6"/><rect x="28" y="28" width="744" height="544" rx="18" fill="none" stroke="%23D4AF37" stroke-opacity="0.45" stroke-width="2"/><text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" fill="%231E3A2F" font-family="Georgia, serif" font-size="24">${safeLabel}</text><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="%231E3A2F" fill-opacity="0.55" font-family="sans-serif" font-size="15">Tap Re-illustrate to try generating again</text></svg>`;
+    function makePlaceholderSvg(label, sublabel) {
+        const cleanLabel = escapeHtml(label || 'Illustration Preview');
+        const cleanSub = escapeHtml(sublabel || 'Tap Re-illustrate to try generating again');
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600"><rect width="800" height="600" fill="#F3EFE6"/><rect x="28" y="28" width="744" height="544" rx="18" fill="none" stroke="#D4AF37" stroke-opacity="0.45" stroke-width="2"/><text x="50%" y="46%" dominant-baseline="middle" text-anchor="middle" fill="#1E3A2F" font-family="Georgia, serif" font-size="26">${cleanLabel}</text><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#1E3A2F" fill-opacity="0.6" font-family="sans-serif" font-size="16">${cleanSub}</text></svg>`;
+        return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    function safeImgSrc(src, fallbackLabel) {
+        if (!src || typeof src !== 'string') {
+            return makePlaceholderSvg(fallbackLabel);
+        }
+        // Repair legacy unencoded SVG placeholders that contained raw double quotes
+        if (src.startsWith('data:image/svg+xml;utf8,<svg')) {
+            return makePlaceholderSvg(fallbackLabel);
+        }
+        return src;
     }
 
     // -------------------------------------------------------------------------
@@ -830,7 +843,8 @@
                 scenePrompt: fullVisualPrompt,
                 image: finalImage,
                 characters: page.characters,
-                isPlaceholder: !result.ok
+                isPlaceholder: !result.ok,
+                lastError: result.ok ? '' : (result.error || '')
             });
         }
 
@@ -868,15 +882,35 @@
                     characters: characters
                 })
             });
-            const data = await res.json();
-            if (data.ok && data.imageBase64) {
-                return { ok: true, imageBase64: data.imageBase64 };
+            const rawText = await res.text();
+            let data = null;
+            try {
+                data = JSON.parse(rawText);
+            } catch (parseErr) {
+                const snippet = rawText.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180);
+                console.error("Image proxy returned non-JSON response:", res.status, snippet);
+                return {
+                    ok: false,
+                    imageBase64: '',
+                    error: `Proxy returned non-JSON (HTTP ${res.status}): ${snippet || 'empty response'}`
+                };
+            }
+            if (data && data.ok && data.imageBase64) {
+                return { ok: true, imageBase64: data.imageBase64, error: '' };
             }
             console.warn("Image generation returned error:", data);
+            const apiErr = data && data.details && data.details.error;
+            const detailMsg = apiErr
+                ? `${apiErr.code ? `HTTP ${apiErr.code} ` : ''}${apiErr.status ? `(${apiErr.status}): ` : ''}${apiErr.message || ''}`.trim()
+                : (data && data.details && data.details.candidates && data.details.candidates[0] && data.details.candidates[0].finishReason)
+                    ? `Finish reason: ${data.details.candidates[0].finishReason}`
+                    : '';
+            const reason = detailMsg || (data && data.error) || `HTTP ${res.status}`;
+            return { ok: false, imageBase64: '', error: reason };
         } catch (e) {
             console.error("Image generation error:", e);
+            return { ok: false, imageBase64: '', error: (e && e.message) ? e.message : String(e) };
         }
-        return { ok: false, imageBase64: '' };
     }
 
     // -------------------------------------------------------------------------
@@ -919,7 +953,7 @@
         const isEnd = readerSlideIndex === totalSlides - 1;
 
         if (isCover) {
-            const coverImg = (activeBook.pages[0] && activeBook.pages[0].image) || makePlaceholderSvg(activeBook.title);
+            const coverImg = safeImgSrc(activeBook.pages[0] && activeBook.pages[0].image, activeBook.title);
             const castText = formatCastList(activeBook);
             stage.innerHTML = `
                 <article class="bg-white rounded-3xl p-6 md:p-8 page-card border border-gold/40 text-center space-y-5 reader-fade">
@@ -987,10 +1021,12 @@
                 ? renderStoryProseHtml(page.rawTemplate, activeBook.inputs)
                 : formatStaticProse(page.text || '');
 
+            const pageImg = safeImgSrc(page.image, `Page ${pageIdx + 1} Preview`);
+
             stage.innerHTML = `
                 <article class="bg-white rounded-3xl p-5 md:p-6 page-card border border-forest/10 space-y-5 reader-fade">
                     <div class="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-warmGray border border-forest/10">
-                        <img id="reader-page-img" src="${page.image}" class="w-full h-full object-cover"
+                        <img id="reader-page-img" src="${pageImg}" class="w-full h-full object-cover"
                             alt="Story Illustration Page ${pageIdx + 1}">
                         <div id="reillustrate-overlay"
                             class="hidden absolute inset-0 bg-cream/85 backdrop-blur-sm flex flex-col items-center justify-center gap-2 text-forest">
@@ -1098,11 +1134,14 @@
                 activeBook.pages[pageIdx].image = compressed;
                 activeBook.pages[pageIdx].scenePrompt = promptToUse;
                 activeBook.pages[pageIdx].isPlaceholder = false;
+                activeBook.pages[pageIdx].lastError = '';
                 await saveBookToDB(activeBook);
                 renderPrintBook(activeBook);
                 renderReaderSlide();
             } else {
-                alert("Hmm, the illustrator blinked—please try tapping Re-illustrate again in a moment!");
+                activeBook.pages[pageIdx].lastError = result.error || '';
+                const detail = result.error ? `\n\nDetails: ${result.error}` : '';
+                alert(`Hmm, the illustrator blinked—please try tapping Re-illustrate again in a moment!${detail}`);
             }
         } finally {
             isReillustrating = false;
@@ -1116,13 +1155,22 @@
     function downloadPageArt(pageIdx) {
         if (!activeBook || !activeBook.pages[pageIdx]) return;
         const page = activeBook.pages[pageIdx];
+        const imgSrc = page.image || '';
+        if (page.isPlaceholder || !imgSrc || imgSrc.startsWith('data:image/svg+xml')) {
+            alert("This page doesn't have an illustrated image yet—tap Re-illustrate first to generate it!");
+            return;
+        }
         const slug = (activeBook.storyId || activeBook.title || 'storybook')
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/^-|-$/g, '');
-        const ext = (page.image || '').startsWith('data:image/png') ? 'png' : 'jpg';
+        const ext = imgSrc.startsWith('data:image/png')
+            ? 'png'
+            : imgSrc.startsWith('data:image/webp')
+                ? 'webp'
+                : 'jpg';
         const link = document.createElement('a');
-        link.href = page.image;
+        link.href = imgSrc;
         link.download = `${slug}-page-${pageIdx + 1}.${ext}`;
         document.body.appendChild(link);
         link.click();
@@ -1132,7 +1180,7 @@
     function renderPrintBook(book) {
         const container = document.getElementById('print-book');
         if (!container || !book) return;
-        const coverImg = (book.pages[0] && book.pages[0].image) || '';
+        const coverImg = safeImgSrc(book.pages[0] && book.pages[0].image, book.title);
         const castText = formatCastList(book);
 
         const coverHtml = `
@@ -1151,10 +1199,11 @@
             const proseHtml = p.rawTemplate && book.inputs
                 ? renderStoryProseHtml(p.rawTemplate, book.inputs)
                 : formatStaticProse(p.text || '');
+            const pageImg = safeImgSrc(p.image, `Page ${idx + 1} Preview`);
             return `
                 <section class="print-page py-8 px-6 space-y-6">
                     <div style="border-radius: 14px; overflow: hidden; border: 1px solid #E5E7EB;">
-                        <img src="${p.image}" style="width:100%; display:block;" alt="Page ${idx + 1}">
+                        <img src="${pageImg}" style="width:100%; display:block;" alt="Page ${idx + 1}">
                     </div>
                     <p class="font-serif text-xl leading-relaxed text-forest">${proseHtml}</p>
                     <p style="text-align: right; font-size: 12px; color: #6B7280;">Page ${idx + 1} of ${book.pages.length}</p>
@@ -1193,7 +1242,7 @@
             `;
         } else {
             container.innerHTML = cachedBooks.map((b) => {
-                const thumb = (b.pages && b.pages[0] && b.pages[0].image) || makePlaceholderSvg(b.title);
+                const thumb = safeImgSrc(b.pages && b.pages[0] && b.pages[0].image, b.title);
                 const safeIdArg = escapeHtml(JSON.stringify(b.id));
                 const safeTitleArg = escapeHtml(JSON.stringify(b.title));
                 return `
