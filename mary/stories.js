@@ -326,18 +326,31 @@ window.STORIES = [
     },
     {
         id: "cat-hatastrophe",
-        title: "The Cat-in-the-Hat Catastrophe",
+        title: "The Calamitous Contraption",
         badge: "Whimsical Watercolor",
         icon: "🎩",
         tagline: "A friendly visit from the LaFays spirals into gloriously rhyming household bedlam.",
         artStyle: "Whimsical mid-century Dr. Seuss style pen-and-ink cartoon illustration, loose hand-drawn crosshatched black dip-pen linework, crooked wobbly impossible architecture and contraptions, minimal punchy splashes of bright red, sky blue, and sunshine yellow watercolor wash over crisp white paper with open white margins",
         loadingMessages: [
-            "Mixing whimsical watercolor splashes...",
+            "Squeaking a brand-new rubber toy for Hobbs...",
             "Balancing wobbling living-room contraptions...",
-            "Inviting Chris and Allie through the front door...",
+            "Drawing crooked Dr. Seuss watercolor splashes...",
             "Flipping an impossible breakfast tower..."
         ],
         inputs: [
+            {
+                key: "silly_creature",
+                label: "A Silly Creature",
+                hint: "Turned into a squeaky rubber toy for Hobbs (noun)",
+                placeholder: "e.g., disco flamingo",
+                suggestions: [
+                    "bowtie-wearing platypus",
+                    "disco-dancing llama",
+                    "polka-dot octopus",
+                    "tiny tuxedo penguin",
+                    "googly-eyed lobster"
+                ]
+            },
             {
                 key: "gadget",
                 label: "A Wacky Contraption or Household Gadget",
@@ -406,19 +419,24 @@ window.STORIES = [
         ],
         pages: [
             {
-                characters: ["mary", "chris", "allie"],
-                scene: "Whimsical watercolor-and-ink living room bursting with motion: Mary laughing in amazement as Chris and Allie step through the front door carrying gift bags while {{a:gadget}} bounces comically across the room launching {{messy_thing}} up toward the ceiling",
-                text: "The doorbell rang twice on a breezy bright day, and in walked the LaFays to visit and stay! Before coats were hung or hello could be said, {{a:gadget}} went \"{{sound_effect}}!\" right over their heads—sending {{messy_thing}} swirling from sofa to chandelier!"
+                characters: ["mary", "chris", "allie", "hobbs"],
+                scene: "Whimsical pen-and-ink watercolor doorway scene: Mary laughing warmly as she opens the front door to welcome Chris and Allie, who carry gift bags, board games, and snacks while one of them cheerfully holds up a comical squeaky rubber {{silly_creature}} dog toy for German Shepherd Hobbs sitting excitedly at their feet",
+                text: "The doorbell rang twice on a breezy bright day, and in walked the LaFays to visit and stay! They brought games and snacks, and something for Hobbs. A squeaky rubber {{silly_creature}} for that goodest good dog."
+            },
+            {
+                characters: ["ransom", "chris", "allie"],
+                scene: "Whimsical watercolor-and-ink living room bursting with motion: 3-year-old Ransom giggling mischievously as {{a:gadget}} bounces comically right over Chris and Allie's heads before their coats are even off, sending {{messy_thing}} swirling from the sofa up to a crooked chandelier while everyone laughs",
+                text: "But before coats were hung or hello could be said, Ransom's {{gadget}} went \"{{sound_effect}}!\" right over their heads! Everyone laughed as it kicked into gear, sending {{messy_thing}} swirling from sofa to chandelier!"
             },
             {
                 characters: ["mary", "ransom", "hobbs"],
                 scene: "Playful chaotic Dr. Seuss style watercolor spread: 3-year-old Ransom giggling atop a whimsical pile of pillows trying to catch floating {{messy_thing}}, German Shepherd Hobbs balancing one on his nose looking amused, while Mary cheerfully orchestrates the cleanup by {{silly_rule}}",
-                text: "With Ransom mid-giggle and Hobbs in a spin, the tumbling {{messy_thing}} drifted back in. \"To tame this contraption,\" laughed Mary with flair, \"we must win it over by {{silly_rule}} right there!\" And somehow—miraculously—the wacky machine slowed to a purr."
+                text: "With Ransom mid-giggle and Hobbs in a spin, the tumbling {{messy_thing}} drifted back in. \"To tame this contraption,\" laughed Mary with flair, \"we must win it over by {{silly_rule}} right there!\" And with that and no further, the wacky machine miraculously slowed to a purr."
             },
             {
                 characters: ["mary", "chris", "allie"],
                 scene: "Joyful whimsical watercolor kitchen feast: Mary proudly carrying a comically tall, gravity-defying platter of {{breakfast_tower}} to a bright cozy table where Chris and Allie cheer with coffee mugs raised in celebration",
-                text: "Once every last bounce had settled to rest, Mary brought out the treat everybody loved best: a sky-scraping tower of {{breakfast_tower}} for all! Chris and Allie declared it the finest catastrophe they'd ever attended."
+                text: "Once every last bounce had settled to rest, Mary brought out the treat everybody loved best: a sky-scraping tower of {{breakfast_tower}} stacked tall! Chris and Allie declared it the most delightful celebration of all."
             }
         ]
     },
