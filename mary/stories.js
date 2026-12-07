@@ -20,16 +20,16 @@ window.STORIES = [
         tagline: "An ordinary Conyers morning turns into a full-scale living room rescue mission.",
         artStyle: "Bold 1990s Saturday-morning superhero cartoon cel-animation and Silver-Age comic book art, thick hand-inked black outlines, Ben-Day halftone comic dot shading, punchy saturated primary colors (cobalt blue, crimson, bright gold, forest green), crisp cel-shaded highlights, dynamic superhero comic-panel framing",
         loadingMessages: [
-            "Pressing Super Mommy's forest-green cape...",
-            "Checking Captain Ransom's snack pockets...",
-            "Briefing Inspector Hobbs on tactical maneuvers...",
-            "Inking the dramatic comic-book finale..."
+            "Sketching bold comic panels...",
+            "Inking crisp superhero outlines...",
+            "Adding punchy Saturday-morning colors...",
+            "Finishing the action-packed final frame..."
         ],
         inputs: [
             {
                 key: "coffee",
                 label: "Your Favorite Bold Coffee",
-                hint: "An essential morning fuel (noun)",
+                hint: "Noun — pick something extra delicious",
                 placeholder: "e.g., dark-roast oat latte",
                 suggestions: [
                     "triple-shot dark roast",
@@ -42,7 +42,7 @@ window.STORIES = [
             {
                 key: "villain",
                 label: "A Silly Household Nemesis",
-                hint: "Something ridiculous causing chaos at home (noun)",
+                hint: "Noun — the more dramatic, the better",
                 placeholder: "e.g., Mount Laundry Monster",
                 suggestions: [
                     "Mount Laundry Monster",
@@ -54,8 +54,8 @@ window.STORIES = [
             },
             {
                 key: "gadget",
-                label: "An Ordinary Household Item Turned Super-Gadget",
-                hint: "Something you'd grab in a pinch (noun)",
+                label: "An Ordinary Household Item",
+                hint: "Noun — something sitting around the house",
                 placeholder: "e.g., silicone spatula",
                 suggestions: [
                     "glowing wooden spoon",
@@ -67,8 +67,8 @@ window.STORIES = [
             },
             {
                 key: "snack",
-                label: "Favorite Dark Chocolate or Power Treat",
-                hint: "What restores Super Mommy's superpowers (noun)",
+                label: "Favorite Dark Chocolate or Treat",
+                hint: "Noun — a go-to sweet indulgence",
                 placeholder: "e.g., sea-salt dark chocolate bar",
                 suggestions: [
                     "sea-salt dark chocolate square",
@@ -81,7 +81,7 @@ window.STORIES = [
             {
                 key: "catchphrase",
                 label: "Heroic Family Catchphrase",
-                hint: "Something dramatic to shout mid-battle",
+                hint: "Short exclamation — go big and dramatic!",
                 placeholder: "e.g., Not on my watch, bucko!",
                 suggestions: [
                     "By the power of bold coffee!",
@@ -93,8 +93,8 @@ window.STORIES = [
             },
             {
                 key: "victory_dance",
-                label: "A Goofy Victory Celebration Move",
-                hint: "An action or dance move (verb + phrase)",
+                label: "A Goofy Celebration Move",
+                hint: "Noun phrase — a silly move or dance",
                 placeholder: "e.g., synchronized disco shimmy",
                 suggestions: [
                     "synchronized living-room disco shimmy",
@@ -136,16 +136,16 @@ window.STORIES = [
         tagline: "An orange velvet couch, warm mugs, and a coffeehouse debate nobody saw coming.",
         artStyle: "Authentic 1994 live-action 35mm television sitcom still photograph (realistic photography, NOT cartoon or painting), multi-camera TV studio lighting, soft analog 1990s Kodak film grain, nostalgic Manhattan coffeehouse and sunlit apartment set design, rich warm tungsten glow and authentic 90s wardrobe textures",
         loadingMessages: [
-            "Reserving the orange velvet couch...",
-            "Steaming mugs at the corner coffeehouse...",
-            "Cues up the 90s acoustic guitar transition...",
-            "Filming the heartwarming apartment finale..."
+            "Warming up the 90s studio lights...",
+            "Rolling 35mm sitcom film...",
+            "Cueing the acoustic guitar transition...",
+            "Wrapping this week's very special episode..."
         ],
         inputs: [
             {
                 key: "drink",
                 label: "Oversized Cozy Coffeehouse Drink",
-                hint: "Served in a massive ceramic mug (noun)",
+                hint: "Noun — something warm and comforting",
                 placeholder: "e.g., cinnamon honey latte",
                 suggestions: [
                     "cinnamon-vanilla bold latte",
@@ -158,7 +158,7 @@ window.STORIES = [
             {
                 key: "topic",
                 label: "Fascinating Scripture or Historical Topic",
-                hint: "Something Mary loves diving deep into",
+                hint: "Noun phrase — a favorite deep-dive subject",
                 placeholder: "e.g., 1st-century wedding customs",
                 suggestions: [
                     "1st-century Jewish wedding customs",
@@ -170,8 +170,8 @@ window.STORIES = [
             },
             {
                 key: "quirky_prop",
-                label: "Unexpected Item Pulled Out of a Bag",
-                hint: "A funny visual aid for explaining a point (noun)",
+                label: "An Unexpected Everyday Object",
+                hint: "Singular noun — the weirder, the funnier!",
                 placeholder: "e.g., vintage brass compass",
                 suggestions: [
                     "color-coded giant whiteboard",
@@ -184,7 +184,7 @@ window.STORIES = [
             {
                 key: "snack",
                 label: "Ultimate Comfort Snack",
-                hint: "Shared around the coffee table (noun)",
+                hint: "Noun — something everyone reaches for",
                 placeholder: "e.g., dark chocolate scones",
                 suggestions: [
                     "warm dark-chocolate chunk scones",
@@ -196,8 +196,8 @@ window.STORIES = [
             },
             {
                 key: "punchline",
-                label: "Classic Sitcom Sign-Off Line",
-                hint: "A funny or warm line that makes everyone laugh",
+                label: "Classic Sitcom One-Liner",
+                hint: "Short quote — warm, witty, or cheeky",
                 placeholder: "e.g., Could this context BE any richer?",
                 suggestions: [
                     "Could this historical context BE any richer?",
@@ -234,16 +234,16 @@ window.STORIES = [
         tagline: "Rain on the windowpane. Venetian blind shadows. One thoroughly suspicious mystery.",
         artStyle: "Stark black-and-white 1940s silver-gelatin film noir cinema still (pure monochrome grayscale, zero color), extreme chiaroscuro lighting, razor-sharp Venetian blind shadow stripes across the room, dramatic rim lighting, vintage 35mm film grain, classic detective trench coats and fedoras",
         loadingMessages: [
-            "Adjusting the Venetian blind shadows...",
-            "Handing Inspector Hobbs his magnifying glass...",
-            "Dusting the living room for suspicious crumbs...",
-            "Developing the final noir film reel..."
+            "Dimming the lights to 1940s noir...",
+            "Sharpening dramatic black-and-white shadows...",
+            "Opening a top-secret case file...",
+            "Developing the final vintage film reel..."
         ],
         inputs: [
             {
                 key: "missing_item",
-                label: "A Mysteriously Vanished Household Object",
-                hint: "What went missing on a stormy Tuesday (noun)",
+                label: "A Prized Household Object",
+                hint: "Singular noun — something worth guarding",
                 placeholder: "e.g., favorite insulated coffee tumbler",
                 suggestions: [
                     "prized dark-chocolate stash",
@@ -255,8 +255,8 @@ window.STORIES = [
             },
             {
                 key: "location",
-                label: "A Cozy Room in the House",
-                hint: "The scene of the crime (noun)",
+                label: "A Cozy Spot Around the House",
+                hint: "Noun — pick any favorite indoor nook",
                 placeholder: "e.g., sunny kitchen pantry",
                 suggestions: [
                     "pantry top shelf",
@@ -268,8 +268,8 @@ window.STORIES = [
             },
             {
                 key: "clue_object",
-                label: "A Bizarre Clue Left Behind",
-                hint: "Something oddly incriminating (noun)",
+                label: "A Bizarre Little Object",
+                hint: "Singular noun — the odder, the better!",
                 placeholder: "e.g., glittery dinosaur sticker",
                 suggestions: [
                     "single tiny dinosaur sticker",
@@ -281,8 +281,8 @@ window.STORIES = [
             },
             {
                 key: "suspect_excuse",
-                label: "A Ridiculously Innocent Alibi",
-                hint: "What a guilty toddler (or husband) might claim",
+                label: "A Ridiculously Innocent Excuse",
+                hint: "Short phrase — hilariously unconvincing!",
                 placeholder: "e.g., a passing squirrel borrowed it",
                 suggestions: [
                     "the couch cushions were simply hungry",
@@ -295,7 +295,7 @@ window.STORIES = [
             {
                 key: "interrogation_word",
                 label: "A Dramatic Detective Adjective",
-                hint: "How Detective Mary describes the clue (adjective)",
+                hint: "Adjective — pick a juicy, over-the-top word",
                 placeholder: "e.g., downright bamboozling",
                 suggestions: [
                     "downright bamboozling",
@@ -332,16 +332,16 @@ window.STORIES = [
         tagline: "A friendly visit from the LaFays spirals into gloriously rhyming household bedlam.",
         artStyle: "Whimsical mid-century Dr. Seuss style pen-and-ink cartoon illustration, loose hand-drawn crosshatched black dip-pen linework, crooked wobbly impossible architecture and contraptions, minimal punchy splashes of bright red, sky blue, and sunshine yellow watercolor wash over crisp white paper with open white margins",
         loadingMessages: [
-            "Squeaking a brand-new rubber toy for Hobbs...",
-            "Balancing wobbling living-room contraptions...",
-            "Drawing crooked Dr. Seuss watercolor splashes...",
-            "Flipping an impossible breakfast tower..."
+            "Dipping the pen in whimsical ink...",
+            "Sketching crooked, topsy-turvy lines...",
+            "Splashing playful watercolors across the page...",
+            "Binding the final rhyming surprise..."
         ],
         inputs: [
             {
                 key: "silly_creature",
                 label: "A Silly Creature",
-                hint: "Turned into a squeaky rubber toy for Hobbs (noun)",
+                hint: "Singular noun — the goofier, the better!",
                 placeholder: "e.g., disco flamingo",
                 suggestions: [
                     "bowtie-wearing platypus",
@@ -353,8 +353,8 @@ window.STORIES = [
             },
             {
                 key: "gadget",
-                label: "A Wacky Contraption or Household Gadget",
-                hint: "Something that definitely shouldn't bounce (noun)",
+                label: "A Wacky Contraption",
+                hint: "Singular noun — invent something wonderfully absurd",
                 placeholder: "e.g., polka-dot bubble machine",
                 suggestions: [
                     "turbo polka-dot bubble blower",
@@ -367,7 +367,7 @@ window.STORIES = [
             {
                 key: "sound_effect",
                 label: "A Hilarious Cartoon Sound Effect",
-                hint: "What noise the contraption makes",
+                hint: "Sound word — make it loud and silly!",
                 placeholder: "e.g., BOING-SPLORCH-TOOT",
                 suggestions: [
                     "BOING-WHIRR-SPLORCH",
@@ -379,8 +379,8 @@ window.STORIES = [
             },
             {
                 key: "messy_thing",
-                label: "Something Silly Flying Through the Air",
-                hint: "Plural noun (things floating everywhere!)",
+                label: "A Bunch of Silly Objects",
+                hint: "Plural noun — think fun, chaotic, and unexpected",
                 placeholder: "e.g., rainbow socks",
                 suggestions: [
                     "striped wool socks",
@@ -392,8 +392,8 @@ window.STORIES = [
             },
             {
                 key: "silly_rule",
-                label: "A Ridiculous Emergency House Rule",
-                hint: "Something absurd you must do to restore order",
+                label: "A Ridiculous Silly Action",
+                hint: "Action phrase ending in -ing",
                 placeholder: "e.g., hopping on one foot while humming",
                 suggestions: [
                     "hopping on one foot while singing opera",
@@ -405,9 +405,9 @@ window.STORIES = [
             },
             {
                 key: "breakfast_tower",
-                label: "A Sky-High Silly Breakfast Food",
-                hint: "The delicious peace offering (noun)",
-                placeholder: "e.g., chocolate-chip pancake skyscrapers",
+                label: "A Decadent Breakfast Favorite",
+                hint: "Plural noun — something irresistibly delicious",
+                placeholder: "e.g., chocolate-chip pancakes",
                 suggestions: [
                     "mile-high blueberry pancake stacks",
                     "sprinkle-crowned Belgian waffles",
@@ -448,16 +448,16 @@ window.STORIES = [
         tagline: "An alternate-timeline rom-com where dinner for two gets delightfully hijacked.",
         artStyle: "High-budget modern 3D CGI animated feature film frame (Pixar and Disney Animation style), sculpted 3D characters with realistic hair grooming and subsurface skin lighting, tactile cloth textures, glossy cinematic golden bokeh fairy lights, shallow depth-of-field cinema lens",
         loadingMessages: [
-            "Lighting the romantic cafe fairy lights...",
-            "Sneaking a surprise guest past the maître d'...",
-            "Plating a dangerously bold appetizer...",
-            "Capturing the moment JC knew she was The One..."
+            "Sculpting cinematic 3D storybook scenes...",
+            "Stringing up golden movie bokeh lights...",
+            "Setting the stage for an unforgettable plot twist...",
+            "Rendering the heartwarming final frame..."
         ],
         inputs: [
             {
                 key: "fancy_venue",
                 label: "A Charming or Over-the-Top Date Spot",
-                hint: "Where this alternate-timeline first date happens (noun)",
+                hint: "Singular noun — dreamy, quirky, or fancy",
                 placeholder: "e.g., candlelit rooftop greenhouse",
                 suggestions: [
                     "candlelit rooftop greenhouse bistro",
@@ -469,8 +469,8 @@ window.STORIES = [
             },
             {
                 key: "animal",
-                label: "A Totally Unexpected Exotic Animal",
-                hint: "Definitely not on the restaurant guest list (noun)",
+                label: "An Unexpected Exotic Animal",
+                hint: "Singular noun — the wilder, the funnier!",
                 placeholder: "e.g., tuxedo-wearing penguin",
                 suggestions: [
                     "sassy pink flamingo",
@@ -482,7 +482,7 @@ window.STORIES = [
             },
             {
                 key: "chaotic_action",
-                label: "A Hilarious Stunt the Animal Pulls",
+                label: "A Ridiculously Dramatic Stunt",
                 hint: "Action phrase ending in -ing",
                 placeholder: "e.g., tango-dancing across the breadsticks",
                 suggestions: [
@@ -495,8 +495,8 @@ window.STORIES = [
             },
             {
                 key: "spicy_food",
-                label: "A Bold or Spicy Dish on the Table",
-                hint: "Mary's secret weapon for calming the situation (noun)",
+                label: "A Bold or Spicy Dish",
+                hint: "Noun — something with serious kick!",
                 placeholder: "e.g., sizzling jalapeno queso",
                 suggestions: [
                     "volcanic jalapeno-mango flatbread",
@@ -509,7 +509,7 @@ window.STORIES = [
             {
                 key: "sweet_quote",
                 label: "A Classic Rom-Com One-Liner",
-                hint: "What Mary says with effortless cool",
+                hint: "Short quote — charming, witty, or swoon-worthy",
                 placeholder: "e.g., Honestly, best Tuesday ever.",
                 suggestions: [
                     "Honestly, this beats small talk by a mile.",
@@ -551,16 +551,16 @@ window.STORIES = [
         tagline: "One sip of morning coffee, one shimmering portal, and suddenly it's 1st-century Jerusalem.",
         artStyle: "Museum-grade classical oil painting and European historical graphic novel art, rich visible impasto oil brushstrokes on textured canvas, dramatic golden-hour Mediterranean chiaroscuro sunlight over ancient 1st-century Jerusalem limestone courtyards, olive trees, parchment scrolls, deep ochre, ultramarine, and terracotta pigments",
         loadingMessages: [
-            "Opening a shimmering portal to 1st-century Jerusalem...",
-            "Packing ancient scrolls and a travel mug...",
-            "Teaching Hobbs to sit politely near olive trees...",
-            "Painting the golden-hour marketplace finale..."
+            "Mixing rich golden-hour oil paints...",
+            "Calibrating the shimmering time machine...",
+            "Unrolling an ancient storybook canvas...",
+            "Varnishing the sunlit final chapter..."
         ],
         inputs: [
             {
                 key: "coffee_order",
                 label: "Your Essential Morning Coffee Order",
-                hint: "What you're holding when the portal opens (noun)",
+                hint: "Noun — your trusty daily favorite",
                 placeholder: "e.g., iced dark-roast americano",
                 suggestions: [
                     "piping-hot bold espresso",
@@ -572,8 +572,8 @@ window.STORIES = [
             },
             {
                 key: "modern_item",
-                label: "Random Modern Item in Your Purse or Pocket",
-                hint: "Something baffling to ancient scholars (noun)",
+                label: "A Random Modern Item in Your Bag",
+                hint: "Singular noun — something wonderfully ordinary",
                 placeholder: "e.g., sparkly lip balm tube",
                 suggestions: [
                     "clicky highlighter pen",
@@ -586,7 +586,7 @@ window.STORIES = [
             {
                 key: "scripture_topic",
                 label: "Deep Biblical or Jewish Context Topic",
-                hint: "A rich topic Mary could unpack for hours",
+                hint: "Noun phrase — a topic you could unpack for hours",
                 placeholder: "e.g., the Feast of Tabernacles",
                 suggestions: [
                     "the rich symbolism of the Feast of Tabernacles",
@@ -598,8 +598,8 @@ window.STORIES = [
             },
             {
                 key: "ancient_snack",
-                label: "A Tasty Ancient Marketplace Treat",
-                hint: "What Hobbs happily accepts as payment (noun)",
+                label: "A Tasty Old-World Marketplace Treat",
+                hint: "Noun — warm, sweet, or savory",
                 placeholder: "e.g., warm honey-drizzled flatbread",
                 suggestions: [
                     "warm sesame flatbread crusts",
@@ -612,7 +612,7 @@ window.STORIES = [
             {
                 key: "reaction_word",
                 label: "A Dramatic Reaction Word",
-                hint: "How the crowd of scholars reacts (adjective)",
+                hint: "Adjective — go bold and expressive!",
                 placeholder: "e.g., utterly gobsmacked",
                 suggestions: [
                     "utterly gobsmacked",
@@ -649,16 +649,16 @@ window.STORIES = [
         tagline: "Five minutes to go live—and Chief Chaos Officer Ransom has strong executive demands.",
         artStyle: "Candid handheld TV mockumentary still photograph (like The Office or Parks and Rec, realistic modern digital documentary camera look, NOT a painting or cartoon), slightly off-center documentary framing with natural daylight in a bustling creative home studio, crisp realistic lens depth and authentic candid expressions",
         loadingMessages: [
-            "Cueing the awkward mockumentary camera zoom...",
-            "Reviewing Ransom's non-negotiable snack contract...",
-            "Polishing the big 'Publish' button...",
-            "Popping open the victory treats..."
+            "Adjusting the handheld documentary lens...",
+            "Cueing an awkward zoom-in...",
+            "Checking mic levels around the studio...",
+            "Capturing the final freeze-frame..."
         ],
         inputs: [
             {
                 key: "product_name",
-                label: "A Ridiculously Fun New Product Name",
-                hint: "Sosia Collective's big surprise launch (noun)",
+                label: "A Ridiculously Fun Product Name",
+                hint: "Noun — invent something wildly catchy!",
                 placeholder: "e.g., The Cozy Chaos Planner 3000",
                 suggestions: [
                     "The Intentional Nap-Time Optimizer",
@@ -671,7 +671,7 @@ window.STORIES = [
             {
                 key: "buzzword",
                 label: "An Over-the-Top Startup Buzzword",
-                hint: "Something hilarious JC says seriously to the camera",
+                hint: "Noun phrase — the fancier and sillier, the better",
                 placeholder: "e.g., hyper-synergistic paradigm shift",
                 suggestions: [
                     "hyper-synergistic cozy disruption",
@@ -683,22 +683,22 @@ window.STORIES = [
             },
             {
                 key: "snack_demand",
-                label: "A Toddler's Non-Negotiable Snack Demand",
-                hint: "Must be delivered immediately or mutiny ensues (noun)",
+                label: "A Very Specific Toddler Snack",
+                hint: "Noun phrase — hilariously particular!",
                 placeholder: "e.g., exactly seven cheddar bunnies",
                 suggestions: [
                     "exactly seven cheddar bunnies in the blue bowl",
                     "sliced strawberries with ZERO green tops",
                     "peanut butter toast cut into tiny triangles",
                     "warm apple slices arranged like a smiley face",
-                    "emergency emergency-cheese sticks"
+                    "emergency cheese sticks"
                 ]
             },
             {
                 key: "office_crisis",
-                label: "A Funny Last-Minute Work-From-Home Twist",
-                hint: "What almost derails the countdown (noun)",
-                placeholder: "e.g., fort built out of shipping boxes",
+                label: "A Funny Work-From-Home Distraction",
+                hint: "Noun phrase — classic household chaos",
+                placeholder: "e.g., a fort built out of shipping boxes",
                 suggestions: [
                     "a surprise blanket fort built over the Wi-Fi router",
                     "a parade of toy trucks blocking the desk chair",
@@ -709,8 +709,8 @@ window.STORIES = [
             },
             {
                 key: "celebration_treat",
-                label: "Your Well-Earned Launch Victory Treat",
-                hint: "How the whole team celebrates (noun)",
+                label: "Your Favorite Victory Treat",
+                hint: "Noun — something truly worth celebrating with",
                 placeholder: "e.g., artisanal dark chocolate truffles",
                 suggestions: [
                     "dark-chocolate sea-salt truffles",
@@ -747,16 +747,16 @@ window.STORIES = [
         tagline: "Twinkling lights, an absurd tree topper, and the best kind of Christmas morning chaos.",
         artStyle: "Classic 1950s vintage heirloom Christmas card illustration, delicate hand-painted watercolor and fine colored-pencil on cold-press textured cotton paper, nostalgic festive palette of deep evergreen, holly red, warm cream, and twinkling antique-gold candlelight glow",
         loadingMessages: [
-            "Stringing warm gold lights on the evergreen tree...",
-            "Balancing a very questionable tree topper...",
-            "Wrapping the mystery box with extra ribbon...",
-            "Lighting the cozy Christmas evening hearth..."
+            "Painting vintage holiday watercolors...",
+            "Adding a sprinkle of antique-gold sparkle...",
+            "Tying up festive red-and-green ribbons...",
+            "Finishing your cozy Christmas keepsake..."
         ],
         inputs: [
             {
                 key: "holiday_drink",
-                label: "Your Cozy Christmas Morning Drink",
-                hint: "Steaming in festive mugs (noun)",
+                label: "Your Cozy Holiday Drink",
+                hint: "Noun — warm, festive, and delicious",
                 placeholder: "e.g., peppermint dark-chocolate mocha",
                 suggestions: [
                     "peppermint dark-chocolate mocha",
@@ -768,8 +768,8 @@ window.STORIES = [
             },
             {
                 key: "tree_topper",
-                label: "An Absurd Substitute Tree Topper",
-                hint: "Definitely not a traditional star or angel (noun)",
+                label: "An Absurdly Silly Object",
+                hint: "Singular noun — definitely not your average decor!",
                 placeholder: "e.g., plush rubber chicken wearing a Santa hat",
                 suggestions: [
                     "stuffed dinosaur wearing a Santa hat",
@@ -781,21 +781,21 @@ window.STORIES = [
             },
             {
                 key: "gift_item",
-                label: "A Ridiculously Unexpected Wrapped Gift",
-                hint: "What pops out of the mystery box (noun)",
-                placeholder: "e.g., matching glow-in-the-dark pajamas",
+                label: "A Ridiculously Unexpected Item",
+                hint: "Singular noun — the weirder, the better!",
+                placeholder: "e.g., pair of glow-in-the-dark pajamas",
                 suggestions: [
-                    "matching oversized reindeer slippers for everyone",
-                    "a singing yodeling pickle ornament",
-                    "a three-foot-tall inflatable gingerbread man",
-                    "matching superhero aprons",
-                    "a velvet pillow shaped like a giant croissant"
+                    "pair of oversized reindeer slippers",
+                    "singing yodeling pickle ornament",
+                    "three-foot-tall inflatable gingerbread man",
+                    "set of matching superhero aprons",
+                    "velvet pillow shaped like a giant croissant"
                 ]
             },
             {
                 key: "carol_twist",
-                label: "A Silly Holiday Shout or Sound Effect",
-                hint: "What everyone cheers when the gift opens",
+                label: "A Silly Holiday Shout",
+                hint: "Exclamation — loud, cheerful, and goofy!",
                 placeholder: "e.g., JINGLE-BOING-HOORAY",
                 suggestions: [
                     "FA-LA-LA-KA-POW",
@@ -807,8 +807,8 @@ window.STORIES = [
             },
             {
                 key: "christmas_treat",
-                label: "Favorite Christmas Dessert or Goodie",
-                hint: "Enjoyed by the twinkling tree (noun)",
+                label: "Favorite Christmas Goodie",
+                hint: "Noun — a sweet holiday favorite",
                 placeholder: "e.g., dark-chocolate peppermint bark",
                 suggestions: [
                     "homemade dark-chocolate peppermint bark",
@@ -821,7 +821,7 @@ window.STORIES = [
             {
                 key: "family_wish",
                 label: "One Sweet Word for the Year Ahead",
-                hint: "A blessing or favorite feeling (noun)",
+                hint: "Noun — a blessing or favorite feeling",
                 placeholder: "e.g., wonder",
                 suggestions: [
                     "wonder",
