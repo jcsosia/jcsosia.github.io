@@ -957,7 +957,7 @@
         openStoryReader(completedBook, 0);
     }
 
-    async function generateImage(scenePrompt, characters) {
+    async function generateImageOnce(scenePrompt, characters) {
         try {
             const res = await fetch(PROXY_URL, {
                 method: 'POST',
@@ -982,11 +982,12 @@
                 return {
                     ok: false,
                     imageBase64: '',
+                    retryable: true,
                     error: `Proxy returned non-JSON (HTTP ${res.status}): ${snippet || 'empty response'}`
                 };
             }
             if (data && data.ok && data.imageBase64) {
-                return { ok: true, imageBase64: data.imageBase64, error: '' };
+                return { ok: true, imageBase64: data.imageBase64, retryable: false, error: '' };
             }
             console.warn("Image generation returned error:", data);
             const apiErr = data && data.details && data.details.error;
@@ -996,11 +997,25 @@
                     ? `Finish reason: ${data.details.candidates[0].finishReason}`
                     : '';
             const reason = detailMsg || (data && data.error) || `HTTP ${res.status}`;
-            return { ok: false, imageBase64: '', error: reason };
+            const isPermanent = /unauthorized passcode|missing gemini_api_key|resource_exhausted|http 429|http 401|http 403/i.test(reason);
+            return { ok: false, imageBase64: '', retryable: !isPermanent, error: reason };
         } catch (e) {
             console.error("Image generation error:", e);
-            return { ok: false, imageBase64: '', error: (e && e.message) ? e.message : String(e) };
+            return { ok: false, imageBase64: '', retryable: true, error: (e && e.message) ? e.message : String(e) };
         }
+    }
+
+    async function generateImage(scenePrompt, characters, maxAttempts = 2) {
+        let lastResult = { ok: false, imageBase64: '', error: '' };
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            lastResult = await generateImageOnce(scenePrompt, characters);
+            if (lastResult.ok || !lastResult.retryable || attempt === maxAttempts) {
+                return lastResult;
+            }
+            console.info(`Retrying illustration silently (attempt ${attempt + 1}/${maxAttempts})...`);
+            await new Promise((resolve) => setTimeout(resolve, 1500));
+        }
+        return lastResult;
     }
 
     // -------------------------------------------------------------------------
