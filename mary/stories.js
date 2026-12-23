@@ -636,8 +636,8 @@ window.STORIES = [
             },
             {
                 characters: ["mary", "jc", "hobbs"],
-                scene: "Golden-hour painterly graphic novel finale: Mary, JC, and German Shepherd Hobbs walking back through a warm glowing golden arch overlooking ancient Jerusalem's sunlit rooftops, carrying a small woven basket of {{ancient_snack}} and beaming with joy",
-                text: "As the golden portal hummed softly for their ride back to Conyers, the scholars waved goodbye with fresh baskets of {{ancient_snack}}. JC squeezed Mary's hand and laughed: \"You really *do* bring history to life everywhere you go.\""
+                scene: "Golden-hour painterly graphic novel finale: Mary, JC, and German Shepherd Hobbs walking back through a warm glowing golden arch overlooking ancient Jerusalem's sunlit rooftops, beaming with joy—both Mary and JC carrying woven baskets overflowing with {{ancient_snack}}, while Hobbs trots happily alongside them with an extra woven basket of {{ancient_snack}} comically strapped snugly to his back like a proud pack dog",
+                text: "As the golden portal hummed softly for their ride back home, the scholars waved goodbye with even more fresh baskets of {{ancient_snack}}. JC squeezed Mary's hand and laughed: \"You really *do* bring history to life everywhere you go.\""
             }
         ]
     },
